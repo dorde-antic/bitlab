@@ -2,7 +2,7 @@
 
 > From a single bit to a working CPU.
 
-**License:** MIT · **Status:** Planning · **Target:** Browser-based digital logic laboratory
+**License:** MIT · **Status:** In development · **Target:** Browser-based digital logic laboratory
 
 ## 1. Vision
 
@@ -26,7 +26,7 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 - [ ] Binary, decimal and hexadecimal conversion
 - [ ] Unsigned and signed integers, two's complement
 - [ ] Boolean algebra and truth tables
-- [ ] AND, OR, NOT, NAND, NOR, XOR, XNOR, buffer
+- [x] AND, OR, NOT, NAND, NOR, XOR, XNOR, buffer
 - [ ] Interactive input switches, output indicators and constants
 
 ### Level 2 — Combinational logic
@@ -69,31 +69,31 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 ## 4. Implementation milestones
 
 ### M0 — Project foundation
-- [ ] Initialize React + TypeScript + Vite project
-- [ ] Configure strict TypeScript, linting, formatting and Vitest
-- [ ] Establish MIT license, README, contribution guidelines and roadmap
-- [ ] Configure GitHub Actions for lint, typecheck, tests and build
+- [x] Initialize React + TypeScript + Vite project
+- [x] Configure strict TypeScript, linting, formatting and Vitest
+- [x] Establish MIT license, README, contribution guidelines and roadmap
+- [x] Configure GitHub Actions for lint, typecheck, tests and build
 - [ ] Deploy a minimal app to Cloudflare Pages
-- [ ] Define simulation semantics and architecture decision records
+- [x] Define simulation semantics and architecture decision records
 
 **Exit criteria:** CI passes and the deployed application loads.
 
 ### M1 — Headless simulation engine
-- [ ] Define circuit, component definition, instance, port, net and signal types
-- [ ] Implement 0/1 logic; design explicit unknown and high-impedance semantics before adding them
-- [ ] Implement primitive gates and truth-table tests
-- [ ] Validate port direction, bit width, missing connections and multiple drivers
+- [x] Define circuit, component definition, instance, port, net and signal types
+- [x] Implement 0/1 logic; design explicit unknown and high-impedance semantics before adding them
+- [x] Implement primitive gates and truth-table tests
+- [x] Validate port direction, bit width, missing connections and multiple drivers
 - [ ] Implement deterministic event queue and signal propagation to quiescence
 - [ ] Detect non-converging combinational feedback and report diagnostics
 - [ ] Support input changes, output inspection and reset
-- [ ] Keep engine independent of UI and persistence
+- [x] Keep engine independent of UI and persistence
 
 **Exit criteria:** all primitive truth tables pass; a headless full adder produces correct outputs for all eight input combinations; invalid circuits produce useful diagnostics.
 
 ### M2 — Learn module
 - [ ] Build component catalog and lesson pages
-- [ ] Render interactive gate diagrams with input toggles and live outputs
-- [ ] Display truth tables, Boolean expressions and explanations
+- [x] Render interactive gate diagrams with input toggles and live outputs
+- [x] Display truth tables, Boolean expressions and explanations
 - [ ] Add binary conversion and arithmetic exercises
 - [ ] Implement half/full adder, MUX, decoder and comparator lessons
 - [ ] Add navigation and local progress tracking
@@ -292,12 +292,12 @@ Use a project board: Backlog → Ready → In Progress → Review → Done. Each
 
 ## 10. First implementation sprint
 
-- [ ] Bootstrap repository and CI (M0)
-- [ ] Define `Signal`, `Port`, `ComponentDefinition`, `ComponentInstance`, `Net`, `Circuit` types
-- [ ] Implement AND, OR, NOT, XOR, NAND, NOR and XNOR
-- [ ] Write exhaustive truth-table tests
+- [x] Bootstrap repository and CI (M0)
+- [x] Define `Signal`, `Port`, `ComponentDefinition`, `ComponentInstance`, `Net`, `Circuit` types
+- [x] Implement AND, OR, NOT, XOR, NAND, NOR and XNOR
+- [x] Write exhaustive truth-table tests
 - [ ] Implement net connections and deterministic propagation
 - [ ] Build a headless full-adder example and test all eight input combinations
-- [ ] Add one interactive gate page using the engine
+- [x] Add one interactive gate page using the engine
 
 **Do not start the full canvas editor or CPU before the headless engine works.** The first technical proof is a correct, testable full adder; the first product proof is a circuit that a user builds and reuses.
