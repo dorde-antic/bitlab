@@ -47,7 +47,9 @@ export interface SimulationState {
   readonly children: ReadonlyMap<string, SimulationState>
 }
 export interface Diagnostic {
-  readonly code: 'definition' | 'port' | 'signal' | 'driver' | 'cycle' | 'topology'
+  readonly code:
+    'definition' | 'port' | 'signal' | 'driver' | 'cycle' | 'topology' | 'non-convergence' | 'limit'
+  readonly path?: readonly string[]
   readonly message: string
 }
 export class SimulationError extends Error {

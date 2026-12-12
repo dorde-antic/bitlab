@@ -12,8 +12,25 @@ Accepted for initial M1. A signal is a vector of 0 or 1 bits, least significant 
 
 Only binary values execute today. Before enabling four-state logic, apply these per-bit rules and add tests. Z means a disconnected driver and contributes no drive. A bus with no active drivers resolves to Z. Conflicting active values or an active unknown resolve to X. Otherwise the agreed bit wins. Logic inputs treat Z as X. A gate yields a known bit only if all binary substitutions for unknown inputs agree. Driver resolution will require explicitly enabled bus support.
 
-## ADR 003 — One acyclic evaluation per input snapshot
+## ADR 003 — Compile a hierarchy once per simulation
 
-Accepted as an interim M1 runner. Resolve dependencies on demand, cache each child once per parent evaluation and reject feedback or recursive definitions. The state tree mirrors the instance hierarchy, so sibling composites can reuse local IDs. Each run starts fresh. Simulation time and UI frames have no relationship.
+The initial pull-based runner was superseded in M1. A Simulation accepts a resolver, a root instance, complete initial inputs and optional execution limits. The one-shot simulate function constructs a session and returns its settled state. Truth-table generation uses its own session, independent of the live UI.
 
-This keeps small truth tables deterministic without a scheduler. Cost grows with each full reevaluation. The next execution layer should reuse validated connectivity, queue changed nets in stable order, bound non-convergence and preserve per-path state. Future sequential components should sample the same pre-edge snapshot and commit together. Waveforms can observe committed changes independently of React.
+Compilation validates each circuit before executing any gate. It resolves dependencies, indexes source ports to sink lists and assigns child ranks by depth-first traversal in instance declaration order, following input ports in declaration order. Dependencies rank before consumers. Recursive definitions and combinational feedback have separate cycle messages. The path identifies the enclosing instance. This conservative model treats each component as a unit and rejects even potentially stable feedback. There is no implicit initial value for an undriven pin.
+
+## ADR 004 — Propagate changed signals to quiescence
+
+1. Initialization and reset seed all children, including components without inputs. Reset drives every root input bit low and recomputes outputs from scratch.
+2. An update merges a partial input patch with the last settled snapshot. Unknown inputs, missing required values and invalid vectors fail validation. An unchanged patch returns the same snapshot.
+3. Changed ports send values to indexed sinks. Each composite maintains a queue ordered by dependency rank. All pending changes for one child merge into one event. The lowest rank runs first and a nested child settles before publishing its outputs.
+4. Only changed output vectors fan out. Equal values stop propagation. Empty queues mean quiescence. The session publishes the new tree only after successful completion. Untouched children retain their previous snapshots.
+
+The default maxIterations is 100,000 primitive evaluations across the hierarchy per operation. Supply a positive safe integer in the fourth argument to Simulation or simulate. Exceeding it raises a non-convergence diagnostic with the failing path. A low budget can stop a valid circuit. This safeguard is distinct from static feedback rejection. The budget counts work, not simulated time.
+
+This is zero-delay binary combinational execution. Future sequential components will need explicit sampling and simultaneous commits. Future waveform capture can observe committed snapshots. Neither requires coupling the engine to rendering.
+
+## ADR 005 — Reuse registered circuits in Learn
+
+HALF_ADDER fans A and B out to XOR and AND. FULL_ADDER connects two independent HALF_ADDER instances, routes the first sum and CARRY_IN into the second, and ORs the carries. Both use the same registry, runner and truth-table generator as primitive gates.
+
+The read-only viewer derives columns, port coordinates and wire routes from the visible circuit in src/learn/layout.ts. Selecting an instance follows its local ID through both the definition and the current snapshot. Root input controls remain active while inspecting descendants. Coordinates and selection paths never enter the netlist. The layout targets small acyclic circuits and scrolls horizontally when necessary. The playground limits exhaustive tables to ten single-bit inputs.

@@ -1,58 +1,92 @@
 import { useState } from 'react'
 import { isGate } from '../components/gates'
-import { portsOf, type Signals } from '../engine/model'
-import type { ComponentRegistry } from '../engine/registry'
-import { simulate, truthTable } from '../engine/simulate'
+import { portsOf, type ComponentDefinition, type Signals } from '../engine/model'
+import { definitionKey, type ComponentRegistry } from '../engine/registry'
+import { Simulation, truthTable } from '../engine/simulate'
 import { Diagram, SymbolIcon } from './Diagram'
+import { CircuitView } from './CircuitView'
+
+function openComponent(
+  registry: ComponentRegistry,
+  definition: ComponentDefinition,
+  previous?: Signals,
+) {
+  const instance = registry.instantiate(definition, 'playground')
+  const rows = truthTable(registry, instance)
+  const inputs = previous
+    ? Object.fromEntries(
+        portsOf(definition, 'input').map(({ id }) => [id, previous[id] ?? ([0] as const)]),
+      )
+    : rows.at(-1)!.inputs
+  const session = new Simulation(registry, instance, inputs)
+  return { definition, rows, session, state: session.state }
+}
 
 export function Playground({ registry }: { registry: ComponentRegistry }) {
-  const gates = registry.list().filter(isGate)
-  const [gate, select] = useState(gates[0]!)
-  const instance = registry.instantiate(gate, 'playground')
-  const rows = truthTable(registry, instance)
-  const [inputs, setInputs] = useState<Signals>(rows.at(-1)!.inputs)
-  const { outputs } = simulate(registry, instance, inputs)
-  const ports = portsOf(gate, 'input')
-  const output = portsOf(gate, 'output')[0]!.id
-  function toggle(id: string) {
-    setInputs({ ...inputs, [id]: [inputs[id]![0] === 1 ? 0 : 1] })
-  }
+  const catalog = registry
+    .list()
+    .filter((d) => d.ports.every((p) => p.width === 1) && portsOf(d, 'input').length <= 10)
+  const [panel, setPanel] = useState(() => openComponent(registry, catalog[0]!))
+  const { definition, rows, session, state } = panel
+  const { inputs, outputs } = state
+  const ports = portsOf(definition, 'input')
+  const results = portsOf(definition, 'output')
+  const update = (patch: Signals) => setPanel({ ...panel, state: session.update(patch) })
+  const toggle = (id: string) => update({ [id]: [inputs[id]![0] === 1 ? 0 : 1] })
   return (
     <>
       <div className="crumb">
         Learn <span>/</span> Digital fundamentals
       </div>
-      <h1>Logic gate playground</h1>
-      <p>Select a gate and toggle its inputs to see how the output changes.</p>
-      <div role="group" aria-label="Logic gates" className="gates">
-        {gates.map((item) => (
-          <button
-            key={item.id + '@' + item.version}
-            aria-pressed={gate === item}
-            onClick={() => {
-              select(item)
-              setInputs(
-                Object.fromEntries(portsOf(item, 'input').map(({ id }) => [id, inputs[id] ?? [0]])),
-              )
-            }}
-          >
-            <SymbolIcon gate={item} />
-            {item.name}
-          </button>
-        ))}
-      </div>
+      <h1>Logic playground</h1>
+      <p>Select a component and toggle its inputs to explore the output signals.</p>
+      {(['primitive', 'composite'] as const).map((kind) => (
+        <div
+          key={kind}
+          role="group"
+          aria-label={kind === 'primitive' ? 'Logic gates' : 'Composite circuits'}
+          className={kind === 'primitive' ? 'gates' : 'composites'}
+        >
+          {catalog
+            .filter((d) => d.kind === kind)
+            .map((item) => (
+              <button
+                key={definitionKey(item)}
+                aria-pressed={definition === item}
+                onClick={() => {
+                  if (item !== definition) setPanel(openComponent(registry, item, inputs))
+                }}
+              >
+                {isGate(item) && <SymbolIcon gate={item} />}
+                {item.name}
+              </button>
+            ))}
+        </div>
+      ))}
       <div className="bench">
         <section>
           <div className="heading">
-            <h2>Gate diagram</h2>
-            <button className="reset" onClick={() => setInputs(rows[0]!.inputs)}>
+            <h2>
+              {definition.name} {definition.kind === 'composite' ? 'circuit' : 'diagram'}
+            </h2>
+            <button
+              className="reset"
+              onClick={() => setPanel({ ...panel, state: session.reset() })}
+            >
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M3 11a9 9 0 1 1 2 7M3 4v7h7" />
               </svg>
               Reset
             </button>
           </div>
-          <Diagram {...{ gate, inputs, outputs, toggle }} />
+          {isGate(definition) ? (
+            <Diagram gate={definition} {...{ inputs, outputs, toggle }} />
+          ) : (
+            <CircuitView
+              key={definitionKey(definition)}
+              {...{ registry, definition, state, toggle }}
+            />
+          )}
           <div className="legend">
             <span>0 · Low</span>
             <span>1 · High</span>
@@ -63,12 +97,12 @@ export function Playground({ registry }: { registry: ComponentRegistry }) {
             <h2>Truth table</h2>
             <small>{rows.length} rows</small>
           </div>
-          <table aria-label={gate.name + ' truth table'}>
+          <table aria-label={definition.name + ' truth table'}>
             <thead>
               <tr>
-                {gate.ports.map((port) => (
-                  <th key={port.id} scope="col">
-                    {port.id}
+                {[...ports, ...results].map((port) => (
+                  <th key={port.id} scope="col" data-direction={port.direction}>
+                    {port.id.replaceAll('_', ' ')}
                   </th>
                 ))}
               </tr>
@@ -77,11 +111,7 @@ export function Playground({ registry }: { registry: ComponentRegistry }) {
               {rows.map((row, i) => {
                 const active = ports.every(({ id }) => row.inputs[id]![0] === inputs[id]![0])
                 return (
-                  <tr
-                    key={i}
-                    className={active ? 'active' : ''}
-                    onClick={() => setInputs(row.inputs)}
-                  >
+                  <tr key={i} className={active ? 'active' : ''} onClick={() => update(row.inputs)}>
                     {ports.map(({ id }, index) => (
                       <td key={id}>
                         {index === 0 ? (
@@ -98,7 +128,11 @@ export function Playground({ registry }: { registry: ComponentRegistry }) {
                         )}
                       </td>
                     ))}
-                    <td>{row.outputs[output]}</td>
+                    {results.map(({ id }) => (
+                      <td key={id} data-direction="output">
+                        {row.outputs[id]}
+                      </td>
+                    ))}
                   </tr>
                 )
               })}
@@ -107,12 +141,14 @@ export function Playground({ registry }: { registry: ComponentRegistry }) {
           <div className="hint">Select a row to set inputs</div>
         </section>
       </div>
-      <div className="formula">
-        <strong>
-          {output} = {gate.expression}
-        </strong>
-        <span>{gate.explanation}</span>
-      </div>
+      {isGate(definition) && (
+        <div className="formula">
+          <strong>
+            {results[0]!.id} = {definition.expression}
+          </strong>
+          <span>{definition.explanation}</span>
+        </div>
+      )}
     </>
   )
 }

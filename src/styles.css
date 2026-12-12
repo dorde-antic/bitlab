@@ -148,6 +148,7 @@ p,
   margin: 27px 0 20px;
 }
 .gates button,
+.composites button,
 section {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -170,7 +171,8 @@ section {
 .pin:hover {
   border-color: var(--green);
 }
-.gates [aria-pressed='true'] {
+.gates [aria-pressed='true'],
+.composites [aria-pressed='true'] {
   background: #e2efe4;
   color: #195b3d;
   box-shadow: inset 0 0 0 1px var(--green);
@@ -335,7 +337,7 @@ th {
 td {
   border-top: 1px solid #e8ebe4;
 }
-tr > :last-child {
+[data-direction='output'] {
   border-left: 1px solid var(--line);
   font-weight: bold;
   color: var(--green);
@@ -461,5 +463,177 @@ tr.active:hover {
   }
   .crumb {
     font-size: 10px;
+  }
+}
+.composites,
+.signals,
+.trail {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.composites {
+  margin: -8px 0 20px;
+}
+.composites:before {
+  content: 'Circuits';
+  font: 12px var(--mono);
+  letter-spacing: 1px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-right: 4px;
+}
+.composites button {
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.composites button:hover,
+.signals button:hover,
+.block:hover {
+  border-color: var(--green);
+}
+.bench > section {
+  min-width: 0;
+}
+thead th {
+  font-size: clamp(11px, 1vw, 14px);
+  overflow-wrap: anywhere;
+}
+.signals {
+  padding: 14px 18px;
+  font: 12px var(--mono);
+  border-bottom: 1px solid var(--line);
+}
+.signals button,
+.signals output {
+  padding: 7px 9px;
+  border-radius: 6px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.signals button {
+  border: 1px solid #adbdb0;
+}
+.signals [aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.signals output {
+  color: var(--green);
+  background: #e8f2e7;
+}
+.signals b {
+  font-size: 16px;
+}
+.trail {
+  padding: 6px 18px;
+  color: var(--green);
+  font: 13px var(--mono);
+}
+.trail button {
+  min-height: 32px;
+  text-decoration: underline;
+}
+.trail button:disabled {
+  text-decoration: none;
+  cursor: default;
+  color: var(--muted);
+}
+.viewport,
+.inspection {
+  flex: 1;
+  background: radial-gradient(#d7dfd5 0.9px, transparent 1px) center/18px 18px;
+  display: grid;
+  align-items: center;
+}
+.viewport {
+  flex: 1 0 auto;
+  overflow: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.inspection {
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  font: 14px var(--mono);
+  min-height: 230px;
+}
+.scene {
+  position: relative;
+  margin: auto;
+  font: 11px var(--mono);
+}
+.scene [data-bit='0'] {
+  color: #69786f;
+}
+.scene [data-bit='1'] {
+  color: var(--green);
+  font-weight: bold;
+}
+.scene svg [data-bit='0'] {
+  color: #a1afa5;
+}
+.block,
+.terminal,
+.block span {
+  position: absolute;
+}
+.block {
+  background: var(--paper);
+  border: 1px solid #8da597;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 7px;
+  gap: 3px;
+}
+.block strong {
+  color: var(--green);
+  font-size: 13px;
+}
+.block small {
+  font-size: 11px;
+}
+.block span,
+.terminal {
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.block .input {
+  left: 6px;
+  flex-direction: row-reverse;
+}
+.block .output {
+  right: 6px;
+}
+.terminal {
+  width: 80px;
+  justify-content: center;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.scene b {
+  background: #edf1eb;
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: 13px;
+}
+.scene [data-bit='1'] b {
+  background: var(--green);
+  color: white;
+}
+@media (max-width: 720px) {
+  .composites button {
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+  .signals {
+    padding: 12px;
   }
 }

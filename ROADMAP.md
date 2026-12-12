@@ -30,7 +30,7 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 - [ ] Interactive input switches, output indicators and constants
 
 ### Level 2 — Combinational logic
-- [ ] Half adder and full adder
+- [x] Half adder and full adder
 - [ ] Ripple-carry adders (4-bit and 8-bit)
 - [ ] Half subtractor, full subtractor and adder/subtractor
 - [ ] Comparators
@@ -83,9 +83,9 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 - [x] Implement 0/1 logic; design explicit unknown and high-impedance semantics before adding them
 - [x] Implement primitive gates and truth-table tests
 - [x] Validate port direction, bit width, missing connections and multiple drivers
-- [ ] Implement deterministic event queue and signal propagation to quiescence
-- [ ] Detect non-converging combinational feedback and report diagnostics
-- [ ] Support input changes, output inspection and reset
+- [x] Implement deterministic event queue and signal propagation to quiescence
+- [x] Detect non-converging combinational feedback and report diagnostics
+- [x] Support input changes, output inspection and reset
 - [x] Keep engine independent of UI and persistence
 
 **Exit criteria:** all primitive truth tables pass; a headless full adder produces correct outputs for all eight input combinations; invalid circuits produce useful diagnostics.
@@ -296,8 +296,8 @@ Use a project board: Backlog → Ready → In Progress → Review → Done. Each
 - [x] Define `Signal`, `Port`, `ComponentDefinition`, `ComponentInstance`, `Net`, `Circuit` types
 - [x] Implement AND, OR, NOT, XOR, NAND, NOR and XNOR
 - [x] Write exhaustive truth-table tests
-- [ ] Implement net connections and deterministic propagation
-- [ ] Build a headless full-adder example and test all eight input combinations
+- [x] Implement net connections and deterministic propagation
+- [x] Build a headless full-adder example and test all eight input combinations
 - [x] Add one interactive gate page using the engine
 
 **Do not start the full canvas editor or CPU before the headless engine works.** The first technical proof is a correct, testable full adder; the first product proof is a circuit that a user builds and reuses.

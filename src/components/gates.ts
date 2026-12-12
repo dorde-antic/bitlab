@@ -1,3 +1,4 @@
+import { registerAdders } from './adders'
 import type {
   Bit,
   Port,
@@ -86,6 +87,7 @@ export function createRegistry() {
     'The output always matches the input.',
     unary((a) => a),
   )
+  registerAdders(registry)
   return registry
 }
 export function isGate(definition: ComponentDefinition): definition is Gate {

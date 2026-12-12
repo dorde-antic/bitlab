@@ -25,11 +25,13 @@ export function validateSignals(
       definition.id + '.' + port.id + ' expects ' + port.width + ' binary bit(s)',
     )
   }
-  check(
-    Object.keys(values).length === ports.length,
-    'signal',
-    'Unexpected ' + direction + ' on ' + definition.id,
-  )
+  for (const id of Object.keys(values)) {
+    check(
+      ports.some((p) => p.id === id),
+      'signal',
+      'Unexpected ' + direction + ' ' + id + ' on ' + definition.id,
+    )
+  }
 }
 
 const pin = ({ instanceId, portId }: Connection) => JSON.stringify([instanceId, portId])
@@ -45,11 +47,14 @@ export function indexCircuit(definition: CompositeDefinition, registry: Resolver
     )
     components.set(instance.id, registry.resolve(instance.definition).definition)
   }
-  function width(connection: Connection, driver: boolean) {
+  function width(connection: Connection, driver: boolean, netId: string) {
     const { instanceId, portId } = connection
-    const port = components.get(instanceId)?.ports.find((p) => p.id === portId)
+    const component = components.get(instanceId)
+    check(component, 'topology', 'Unknown instance ' + instanceId + ' on net ' + netId)
+    const port = component.ports.find((p) => p.id === portId)
+    check(port, 'port', 'Unknown port ' + pin(connection) + ' on net ' + netId)
     const direction = driver === (instanceId === null) ? 'input' : 'output'
-    check(port?.direction === direction, 'port', 'Expected ' + direction + ' at ' + pin(connection))
+    check(port.direction === direction, 'port', 'Expected ' + direction + ' at ' + pin(connection))
     return port.width
   }
   const drivers = new Map<string, Connection>()
@@ -61,16 +66,20 @@ export function indexCircuit(definition: CompositeDefinition, registry: Resolver
       'Empty or duplicate net ' + net.id,
     )
     ids.add(net.id)
-    const bits = width(net.driver, true)
+    const bits = width(net.driver, true, net.id)
     for (const sink of net.sinks) {
-      check(width(sink, false) === bits, 'signal', 'Width mismatch on ' + net.id)
-      check(!drivers.has(pin(sink)), 'driver', 'Multiple drivers at ' + pin(sink))
+      check(width(sink, false, net.id) === bits, 'signal', 'Width mismatch on ' + net.id)
+      check(
+        !drivers.has(pin(sink)),
+        'driver',
+        'Multiple drivers at ' + pin(sink) + ' on net ' + net.id,
+      )
       drivers.set(pin(sink), net.driver)
     }
   }
   function driverFor(sink: Connection) {
     const driver = drivers.get(pin(sink))
-    check(driver, 'driver', 'Missing driver at ' + pin(sink))
+    check(driver, 'driver', 'Missing driver at ' + pin(sink) + '. Connect exactly one source.')
     return driver
   }
   for (const [instanceId, component] of components) {
