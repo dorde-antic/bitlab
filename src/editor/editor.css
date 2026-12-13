@@ -407,3 +407,172 @@ main.editor-main {
     padding: 9px 6px;
   }
 }
+
+.bit-bank,
+.library-bar,
+.publish,
+.library article > div:last-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bit-bank {
+  gap: 1px;
+  flex-wrap: nowrap;
+}
+.bit-bank button {
+  padding: 6px 0;
+  width: 18px;
+  font: 14px var(--mono);
+  background: #edf1eb;
+}
+.bit-bank button[aria-pressed='true'],
+.publish .save {
+  background: var(--green);
+  color: white;
+}
+.terminal-part output {
+  border-radius: 8px;
+  padding: 3px;
+}
+.library-bar,
+.publish,
+.inspect {
+  padding: 14px;
+  background: var(--paper);
+  border-block: 1px solid var(--line);
+}
+.publish p {
+  width: 100%;
+  margin: 0;
+}
+.publish [role='alert'] {
+  color: #994516;
+}
+.inspect {
+  max-height: 55vh;
+  overflow: auto;
+}
+.inspect .signals {
+  flex-wrap: wrap;
+}
+.library article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 13px 4px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.library small {
+  display: block;
+  color: var(--muted);
+  font: 12px/1.6 var(--mono);
+}
+.library :is(input, select, button),
+.publish :is(input, select, button) {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font: inherit;
+  border-radius: 5px;
+  padding: 7px;
+  max-width: 100%;
+}
+.library button:hover {
+  background: #e8f1e7;
+}
+.library article > div:last-child {
+  justify-content: flex-end;
+}
+.library,
+.publish {
+  font-size: 14px;
+}
+.library label,
+.publish label,
+.tools button,
+.tools select {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.parts button {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .library article {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .library article > div:last-child {
+    justify-content: flex-start;
+  }
+}
+
+.timing {
+  border-bottom: 1px solid var(--line);
+  background: #f5f7f0;
+}
+.timing .tools {
+  gap: 6px;
+}
+.timing small {
+  font: 11px var(--mono);
+}
+.waves {
+  max-height: 190px;
+  overflow: auto;
+  background: var(--paper);
+}
+.waves table {
+  width: max-content;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: 12px var(--mono);
+}
+.waves :is(th, td) {
+  padding: 0;
+  text-align: center;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  height: 27px;
+  color: var(--green);
+}
+.waves th {
+  background: #f5f7f0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.waves th:first-child {
+  left: 0;
+  white-space: nowrap;
+  top: auto;
+  text-align: left;
+  padding: 0 10px;
+}
+.waves thead th:first-child {
+  top: 0;
+  z-index: 2;
+}
+.waves svg,
+.waves span {
+  display: block;
+}
+.waves button {
+  width: 100%;
+  padding: 5px;
+}
+.waves [data-current='true'],
+.waves [aria-pressed='true'] {
+  background: #dcecd9;
+}
+.builder:has(.waves) .workbench {
+  height: clamp(470px, calc(100dvh - 420px), 850px);
+}
+@media (max-width: 850px) {
+  .builder:has(.waves) .workbench {
+    height: auto;
+  }
+}

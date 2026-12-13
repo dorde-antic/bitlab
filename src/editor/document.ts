@@ -1,6 +1,6 @@
+import { widths } from '../components/buses'
 import {
   check,
-  type Bit,
   type ComponentDefinition,
   type Connection,
   type DefinitionRef,
@@ -17,6 +17,7 @@ export type Part = DefinitionRef | 'switch' | 'zero' | 'one' | 'probe'
 export interface Node {
   id: string
   part: Part
+  width?: number
   label: string
 }
 export interface Drawing {
@@ -25,7 +26,7 @@ export interface Drawing {
   nodes: readonly Node[]
   nets: readonly Net[]
   positions: Readonly<Record<string, Point>>
-  switches: Readonly<Record<string, Bit>>
+  switches: Readonly<Record<string, number>>
 }
 export const empty = (): Drawing => ({
   version: 1,
@@ -54,7 +55,13 @@ export function ports(node: Node, registry: Resolver): Port[] {
   const definition = component(node, registry)
   return definition
     ? [...definition.ports]
-    : [{ id: node.id, direction: node.part === 'probe' ? 'input' : 'output', width: 1 }]
+    : [
+        {
+          id: node.id,
+          direction: node.part === 'probe' ? 'input' : 'output',
+          width: node.width ?? 1,
+        },
+      ]
 }
 export const endpoint = (node: Node, port: Port) =>
   pin(typeof node.part === 'string' ? null : node.id, port.id)
@@ -148,7 +155,28 @@ export function resetInputs(doc: Drawing): Drawing {
     switches: Object.fromEntries(Object.keys(doc.switches).map((id) => [id, 0 as const])),
   }
 }
-export function toggle(doc: Drawing, id: string): Drawing {
+export function toggle(doc: Drawing, id: string, bit = 0): Drawing {
   check(Object.hasOwn(doc.switches, id), 'port', 'Only switches can change.')
-  return { ...doc, switches: { ...doc.switches, [id]: doc.switches[id] ? 0 : 1 } }
+  const width = doc.nodes.find((n) => n.id === id)?.width ?? 1
+  check(Number.isInteger(bit) && bit >= 0 && bit < width, 'signal', 'Bit outside switch width.')
+  return { ...doc, switches: { ...doc.switches, [id]: doc.switches[id]! ^ (1 << bit) } }
+}
+
+export function resize(doc: Drawing, id: string, width: number): Drawing {
+  const node = doc.nodes.find((n) => n.id === id)
+  check(
+    node && (node.part === 'switch' || node.part === 'probe') && widths.some((w) => w === width),
+    'port',
+    'Choose a supported input or probe width.',
+  )
+  check(
+    !doc.nets.some((n) => [n.driver, ...n.sinks].some((p) => owner(p) === id)),
+    'port',
+    'Disconnect this terminal before changing width.',
+  )
+  return {
+    ...doc,
+    nodes: doc.nodes.map((n) => (n === node ? { ...n, width } : n)),
+    switches: node.part === 'switch' ? { ...doc.switches, [id]: 0 } : doc.switches,
+  }
 }

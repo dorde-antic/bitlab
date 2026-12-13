@@ -1,3 +1,4 @@
+import { binary } from '../components/buses'
 import { useState } from 'react'
 import type { ComponentDefinition, SimulationState } from '../engine/model'
 import type { Resolver } from '../engine/registry'
@@ -7,7 +8,7 @@ interface Props {
   registry: Resolver
   definition: ComponentDefinition
   state: SimulationState
-  toggle: (id: string) => void
+  toggle?: (id: string) => void
 }
 export function CircuitView({ registry, definition, state, toggle }: Props) {
   const [path, setPath] = useState<string[]>([])
@@ -24,7 +25,7 @@ export function CircuitView({ registry, definition, state, toggle }: Props) {
     <>
       <div className="signals">
         {definition.ports.map(({ id, direction }) =>
-          direction === 'input' ? (
+          direction === 'input' && toggle ? (
             <button
               key={id}
               aria-label={'Input ' + id}
@@ -34,8 +35,8 @@ export function CircuitView({ registry, definition, state, toggle }: Props) {
               {id} <b>{state.inputs[id]}</b>
             </button>
           ) : (
-            <output key={id} aria-label={'Output ' + id}>
-              {id} <b>{state.outputs[id]}</b>
+            <output key={id} aria-label={direction === 'input' ? 'Input ' + id : 'Output ' + id}>
+              {id} <b>{binary((direction === 'input' ? state.inputs : state.outputs)[id]!)}</b>
             </output>
           ),
         )}
@@ -64,13 +65,13 @@ export function CircuitView({ registry, definition, state, toggle }: Props) {
                     : snapshot.children.get(driver.instanceId)!.outputs
                 )[driver.portId]!
                 return (
-                  <g key={id} data-bit={value[0]}>
+                  <g key={id} data-bit={value.includes(1) ? 1 : 0}>
                     <title>
                       {[driver.instanceId, driver.portId].filter(Boolean).join('.') +
                         ' → ' +
                         [sink.instanceId, sink.portId].filter(Boolean).join('.') +
                         ' = ' +
-                        value.join('')}
+                        binary(value)}
                     </title>
                     <path d={d} stroke="var(--paper)" strokeWidth="6" fill="none" />
                     <path d={d} fill="none" stroke="currentColor" strokeWidth="2" />
@@ -90,10 +91,10 @@ export function CircuitView({ registry, definition, state, toggle }: Props) {
                   className="terminal"
                   key={id}
                   style={{ top: y, left: input ? 0 : x }}
-                  data-bit={value[0]}
+                  data-bit={value.includes(1) ? 1 : 0}
                 >
                   {id}
-                  <b>{value}</b>
+                  <b>{binary(value)}</b>
                 </span>
               )
             })}
@@ -116,10 +117,10 @@ export function CircuitView({ registry, definition, state, toggle }: Props) {
                       <span
                         key={port.id}
                         className={port.direction}
-                        data-bit={value[0]}
+                        data-bit={value.includes(1) ? 1 : 0}
                         style={{ top: point.y - y }}
                       >
-                        {port.id} <b>{value}</b>
+                        {port.id} <b>{binary(value)}</b>
                       </span>
                     )
                   })}
@@ -133,7 +134,8 @@ export function CircuitView({ registry, definition, state, toggle }: Props) {
           <h2>{current.name}</h2>
           {current.ports.map(({ id, direction }) => (
             <p key={id}>
-              {direction} {id} = {(direction === 'input' ? snapshot.inputs : snapshot.outputs)[id]}
+              {direction} {id} ={' '}
+              {binary((direction === 'input' ? snapshot.inputs : snapshot.outputs)[id]!)}
             </p>
           ))}
         </div>

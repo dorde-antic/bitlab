@@ -1,13 +1,13 @@
 # BitLab
 
-BitLab is an open-source digital logic lab. **Learn** offers 30 lessons across eight topics. Choose the learning path, search the 19-component catalog, or jump straight into the playground. There are no locked prerequisites.
+BitLab is an open-source digital logic lab. It opens in **Circuit Builder**. **Learn** includes 30 built-in lessons across eight topics. Choose the learning path, search the catalog, or jump straight into the playground. There are no locked prerequisites.
 
 - Toggle bits or enter binary, decimal and hex values. Compare unsigned and signed readings at 4, 8 or 16 bits.
 - Follow carries and borrows one column at a time. Try 7 + 1 and 15 + 1 with a four-bit word.
 - Open a circuit block to trace its internal signals. Select a truth-table row to load its inputs. The 4-to-2 encoder requires exactly one high input.
 - Check predictions and missing table cells against the simulator. Use hints, retry or generate a new vector. Mark lessons complete independently of practice scores.
 
-Progress is local to this browser. Use **Learning path → Reset progress** and confirm to clear completed lessons, attempts, last location and word size. No account is needed. Component Library, Challenges and CPU Workspace remain previews.
+Progress is local to this browser. Use **Learning path → Reset progress** and confirm to clear completed lessons, attempts, last location and word size. No account is needed. Challenges and CPU Workspace remain previews.
 
 ## Circuit Builder
 
@@ -18,6 +18,25 @@ Start with the half adder, choose **Open → Full adder**, or select **New**. To
 - Select a part to rename, move, duplicate or delete it. Press Enter on a focused part to select it. Arrow keys move it, Shift increases the step, and Escape cancels selection or wiring. Use Ctrl or ⌘ with D to duplicate, Z to undo and Shift+Z to redo.
 - Connect every input before reading results. A dash means unresolved. **Reset inputs** returns switches to zero and preserves constants.
 - Edit the circuit name and click **Save** before reloading. **Open** lists saves in this browser on this origin. Use **Export JSON** and **Import** to move a drawing between browsers. Learning progress is stored separately.
+
+## Component Library
+
+1. Open **Full adder** in Circuit Builder. Select **Save as Component**, give it a distinctive name and category, then choose **Publish locally**. Every switch and probe needs a unique label. Constants stay internal.
+2. Select **New**. Add your component from the palette or use **Component Library → Add to builder**. Connect inputs and select the component to **Inspect** live signals. Click a nested block to descend and a parent name to return.
+3. For buses, select an unconnected switch or probe and choose 1, 2, 4, 8 or 16 bits. Resizing resets the switch. Toggle individual bits. The rightmost bit is B0. Use matching splitters and joiners for individual lanes. The 4-bit ALU uses OP 00 for addition, 01 for AND, 10 for OR and 11 for XOR. Carry is zero outside addition.
+4. **Open copy** edits a drawing. Publish a new version of the same ID to revise it. Rename also creates a revision. Select a placed block to upgrade explicitly. Changed port names, directions or widths require replacement and rewiring. Delete is blocked for revisions referenced by saved drawings, the current drawing or other revisions.
+5. Export a component bundle to transfer its custom dependencies. Import bundles in Component Library **before** importing drawings that use them. Ordinary drawing JSON contains version references only. Save drawings explicitly before refreshing.
+
+## Timing and debugging
+
+In Circuit Builder choose **Open → 4-bit Counter**. EN starts high. **Step ↑** advances from 0000 to 0001. **Step ↓** lowers CLK and holds the count. Use **Play** and **Pause** for continuous stepping. The frequency is cycles per second, with two steps per cycle. Choose any one-bit switch as the clock source. Only drive a dedicated clock switch when using automatic playback.
+
+The timing diagram records the last 128 settled samples of boundary inputs, constants and output probes. A tick is one input update, including manual switches. Select a tick to read its values in the row labels. **Live** returns to the latest tick. The canvas stays live. Select a component and use **Inspect** to follow current values into nested instances. To trace an internal wire on the canvas, branch its driver into a matching probe before starting.
+
+- **4-bit Shift Register** shifts toward B3 and samples SERIAL into B0. With SERIAL high the first four rising edges produce 0001, 0011, 0111 and 1111.
+- **4-bit Register** captures BUS when LOAD is high. **4-bit Counter** increments modulo 16 when EN is high. **Parity FSM** toggles ODD on each rising edge with DATA high.
+- D, T, SR and JK flip-flops sample on rising edges. RESET is active high and synchronous. D latches track D while EN is high. SR latches respond directly to S and R. Latch RESET acts immediately. RESET has priority. Simultaneous S and R are invalid when sampled. JK toggles when J and K are both high.
+- **Reset inputs** lowers switches. **Reset simulation** initializes storage and trace, lowers the chosen clock and preserves other switches. Transparent latches can immediately follow active inputs. Rewiring, replacing parts, editing part labels, undoing input changes and reopening drawings start a fresh run. Drawings and bundles store circuit structure and switch values only.
 
 ## Local development
 
@@ -55,6 +74,6 @@ console.log(session.state.children.get('second')?.outputs) // SUM [0], CARRY [1]
 session.reset()
 ```
 
-The runner evaluates acyclic combinational hierarchies. Timing, custom component packaging and CPU tools are future work. See the [roadmap](ROADMAP.md), [architecture decisions](docs/architecture.md) and [contribution guide](CONTRIBUTING.md).
+The runner supports combinational and sequential circuits. CPU tools are future work. See the [roadmap](ROADMAP.md), [architecture decisions](docs/architecture.md) and [contribution guide](CONTRIBUTING.md).
 
 [MIT license](LICENSE)

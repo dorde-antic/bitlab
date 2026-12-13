@@ -20,7 +20,12 @@ export function scene(doc: Drawing, registry: Resolver) {
     const all = ports(node, registry)
     const inputs = all.filter((p) => p.direction === 'input'),
       outputs = all.filter((p) => p.direction === 'output')
-    const width = definition ? (definition.kind === 'primitive' ? 150 : 192) : 136
+    const width = definition
+      ? Math.max(
+          definition.kind === 'primitive' ? 150 : 192,
+          ...all.map((p) => 32 + 16 * (p.id.length + p.width)),
+        )
+      : 136 + Math.max(0, (node.width ?? 1) - 1) * 19
     const height = definition ? 42 + Math.max(inputs.length, outputs.length) * 26 : 64
     const pins = all.map((port) => {
       const source = port.direction === 'output'

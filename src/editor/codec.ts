@@ -1,4 +1,5 @@
-import { check, type Bit, type Connection } from '../engine/model'
+import { widths } from '../components/buses'
+import { check, type Connection } from '../engine/model'
 import type { Resolver } from '../engine/registry'
 import { pads, ports, socket, pinKey, type Drawing, type Node, type Point } from './document'
 
@@ -20,7 +21,12 @@ function connection(v: unknown): Connection {
 export function decodeDrawing(text: string, registry: Resolver): Drawing {
   check(new TextEncoder().encode(text).length <= 2000000, 'topology', 'Circuit file is too large.')
   const data: unknown = JSON.parse(text)
-  check(object(data) && data.version === 1, 'definition', 'Expected a BitLab version 1 circuit.')
+  check(
+    object(data) &&
+      (data.version === 1 || (data.version === 2 && data.format === 'bitlab.drawing')),
+    'definition',
+    'Unsupported BitLab drawing version.',
+  )
   const { nodes, nets, positions, switches, name } = data
   check(
     label(name) &&
@@ -34,7 +40,7 @@ export function decodeDrawing(text: string, registry: Resolver): Drawing {
   check(nodes.length <= 500 && nets.length <= 3000, 'topology', 'Circuit exceeds editor limits.')
   const ids = new Set<string>()
   const points: Record<string, Point> = {}
-  const values: Record<string, Bit> = {}
+  const values: Record<string, number> = {}
   const result: Drawing = {
     name,
     version: 1,
@@ -59,12 +65,33 @@ export function decodeDrawing(text: string, registry: Resolver): Drawing {
       points[id] = { x: pos.x, y: pos.y }
       if (typeof part === 'string') {
         check(Object.hasOwn(pads, part), 'definition', 'Unknown terminal ' + part)
+        const width = node.width ?? 1
+        check(
+          typeof width === 'number' &&
+            widths.some((w) => w === width) &&
+            (node.width === undefined ||
+              (data.version === 2 && (part === 'switch' || part === 'probe'))),
+          'port',
+          'Invalid terminal width.',
+        )
         if (part === 'switch') {
           const value = switches[id]
-          check(value === 0 || value === 1, 'signal', 'Missing switch value for ' + id)
+          check(
+            typeof value === 'number' &&
+              Number.isInteger(value) &&
+              value >= 0 &&
+              value < 2 ** width,
+            'signal',
+            'Missing switch value for ' + id,
+          )
           values[id] = value
         }
-        return { id, label: node.label, part: part as keyof typeof pads }
+        return {
+          id,
+          label: node.label,
+          part: part as keyof typeof pads,
+          ...(node.width === undefined ? {} : { width }),
+        }
       }
       check(
         object(part) &&
@@ -76,9 +103,9 @@ export function decodeDrawing(text: string, registry: Resolver): Drawing {
       )
       const item = { id, label: node.label, part: { id: part.id, version: part.version } }
       check(
-        ports(item, registry).every((p) => p.width === 1),
+        ports(item, registry).every((p) => data.version === 2 || p.width === 1),
         'port',
-        'Only one-bit ports are supported.',
+        'Version 1 requires single-bit ports.',
       )
       return item
     }),
@@ -119,6 +146,11 @@ export function decodeDrawing(text: string, registry: Resolver): Drawing {
             'driver',
             'Invalid or multiply driven input.',
           )
+          check(
+            socket(result, driver, registry).width === socket(result, sink, registry).width,
+            'signal',
+            'Width mismatch on ' + raw.id,
+          )
           sinks.add(pinKey(sink))
           return sink
         }),
@@ -126,4 +158,5 @@ export function decodeDrawing(text: string, registry: Resolver): Drawing {
     }),
   }
 }
-export const encodeDrawing = (doc: Drawing) => JSON.stringify(doc, null, 2)
+export const encodeDrawing = (doc: Drawing) =>
+  JSON.stringify({ ...doc, version: 2, format: 'bitlab.drawing' }, null, 2)

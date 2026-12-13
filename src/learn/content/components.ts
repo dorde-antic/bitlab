@@ -1,3 +1,4 @@
+import { hasStorage } from '../../engine/registry'
 import { isGate } from '../../components/gates'
 import { portsOf } from '../../engine/model'
 import { definitionKey, type ComponentRegistry } from '../../engine/registry'
@@ -175,7 +176,13 @@ const topics = [
 export function buildCourse(registry: ComponentRegistry) {
   const modules: LearningModule[] = topics.map(([id, title]) => ({ id, title, lessons: [] }))
   for (const d of registry.list()) {
-    if (d.ports.some((p) => p.width !== 1) || portsOf(d, 'input').length > 10) continue
+    if (
+      hasStorage(registry, d) ||
+      portsOf(d, 'input').length === 0 ||
+      d.ports.some((p) => p.width !== 1) ||
+      portsOf(d, 'input').length > 10
+    )
+      continue
     const guide: Guide = guides[d.id] ?? {
       objective: 'Trace the signals through ' + d.name + '.',
       example: 'Toggle inputs and compare adjacent rows.',

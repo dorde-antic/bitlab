@@ -1,3 +1,4 @@
+import { hasStorage } from '../engine/registry'
 import { requiresOneHot } from './content/components'
 import { oneHot } from './domain/exercises'
 import { useState, useLayoutEffect, useRef } from 'react'
@@ -17,7 +18,10 @@ function openComponent(
   const rows = truthTable(registry, instance)
   const inputs = previous
     ? Object.fromEntries(
-        portsOf(definition, 'input').map(({ id }) => [id, previous[id] ?? ([0] as const)]),
+        portsOf(definition, 'input').map(({ id }) => [
+          id,
+          Object.hasOwn(previous, id) ? previous[id]! : ([0] as const),
+        ]),
       )
     : rows.at(-1)!.inputs
   const session = new Simulation(registry, instance, inputs)
@@ -33,7 +37,13 @@ export function Playground({
 }) {
   const catalog = registry
     .list()
-    .filter((d) => d.ports.every((p) => p.width === 1) && portsOf(d, 'input').length <= 10)
+    .filter(
+      (d) =>
+        !hasStorage(registry, d) &&
+        portsOf(d, 'input').length > 0 &&
+        d.ports.every((p) => p.width === 1) &&
+        portsOf(d, 'input').length <= 10,
+    )
   const [panel, setPanel] = useState(() => openComponent(registry, fixed ?? catalog[0]!))
   const { definition, rows, session, state } = panel
   const { inputs, outputs } = state

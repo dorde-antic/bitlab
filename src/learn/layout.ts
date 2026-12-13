@@ -6,13 +6,15 @@ import {
 } from '../engine/model'
 import type { Resolver } from '../engine/registry'
 
-// Presentation only. The session has already validated this acyclic topology.
+// Presentation only. The session has already validated this topology.
 export function layout(definition: CompositeDefinition, registry: Resolver) {
   const { instances, nets } = definition.circuit
   const columns = new Map<string, number>()
   function column(id: string): number {
     const cached = columns.get(id)
     if (cached !== undefined) return cached
+    // A return wire through a storage element routes around the block row.
+    columns.set(id, 0)
     let depth = 0
     for (const { driver, sinks } of nets) {
       if (driver.instanceId !== null && sinks.some((sink) => sink.instanceId === id))
@@ -24,6 +26,7 @@ export function layout(definition: CompositeDefinition, registry: Resolver) {
   const groups: string[][] = []
   for (const { id } of instances) (groups[column(id)] ??= []).push(id)
   // Reserve independent vertical tracks for nets sharing a column gap.
+  for (let i = 0; i < groups.length; i++) groups[i] ??= []
   const tracks = Array.from({ length: groups.length + 1 }, () => new Set<string>())
   let bypasses = 0
   for (const net of nets) {
@@ -38,9 +41,14 @@ export function layout(definition: CompositeDefinition, registry: Resolver) {
     }
   }
   const lanes = tracks.map((t) => [...t])
-  const blockWidth = 120
+  const labelSize = (d: ComponentDefinition) =>
+    Math.max(0, ...d.ports.map((p) => p.id.length + p.width))
+  const blockWidth = Math.max(
+    120,
+    ...instances.map((i) => 32 + 16 * labelSize(registry.resolve(i.definition).definition)),
+  )
   const gap = Math.max(44, ...lanes.map((l) => 16 + 7 * l.length))
-  const edge = 80
+  const edge = Math.max(80, 10 + 8 * labelSize(definition))
   const width = edge * 2 + gap + groups.length * (blockWidth + gap)
   const count = (d: ComponentDefinition) =>
     Math.max(portsOf(d, 'input').length, portsOf(d, 'output').length, 1)
@@ -89,7 +97,7 @@ export function layout(definition: CompositeDefinition, registry: Resolver) {
       const endLane = sink.instanceId === null ? groups.length : column(sink.instanceId)
       const start = from.x + 10 + lanes[startLane]!.indexOf(id) * 7
       const end = to.x - gap + 10 + lanes[endLane]!.indexOf(id) * 7
-      const long = to.x - from.x > gap
+      const long = to.x - from.x > gap || to.x <= from.x
       const track = !long
         ? 0
         : from.y <= height / 2

@@ -27,13 +27,13 @@ Compilation validates each circuit before executing any gate. It resolves depend
 
 The default maxIterations is 100,000 primitive evaluations across the hierarchy per operation. Supply a positive safe integer in the fourth argument to Simulation or simulate. Exceeding it raises a non-convergence diagnostic with the failing path. A low budget can stop a valid circuit. This safeguard is distinct from static feedback rejection. The budget counts work, not simulated time.
 
-This is zero-delay binary combinational execution. Future sequential components will need explicit sampling and simultaneous commits. Future waveform capture can observe committed snapshots. Neither requires coupling the engine to rendering.
+This is zero-delay binary combinational execution. ADR 012 extends execution for storage elements.
 
 ## ADR 005 — Reuse registered circuits in Learn
 
 HALF_ADDER fans A and B out to XOR and AND. FULL_ADDER connects two independent HALF_ADDER instances, routes the first sum and CARRY_IN into the second, and ORs the carries. Both use the same registry, runner and truth-table generator as primitive gates.
 
-The read-only viewer derives columns, port coordinates and wire routes from the visible circuit in src/learn/layout.ts. Selecting an instance follows its local ID through both the definition and the current snapshot. Root input controls remain active while inspecting descendants. Coordinates and selection paths never enter the netlist. The layout targets small acyclic circuits and scrolls horizontally when necessary. The playground limits exhaustive tables to ten single-bit inputs.
+The read-only viewer derives columns, port coordinates and wire routes from the visible circuit in src/learn/layout.ts. Selecting an instance follows its local ID through both the definition and the current snapshot. Root input controls remain active while inspecting descendants. Coordinates and selection paths never enter the netlist. The layout targets small circuits and scrolls horizontally when necessary. The playground limits exhaustive tables to ten single-bit inputs.
 
 ## ADR 006 — Lesson data and circuit practice
 
@@ -58,3 +58,23 @@ Board renders HTML controls and SVG branches in one transformed coordinate space
 ## ADR 009 — Explicit local saves and portable drawings
 
 The injected CircuitStore in `src/storage/circuits.ts` stores version 1 JSON by name in IndexedDB. Saves include switch settings and layout. Each load and file import goes through the same decoder before replacing the current drawing. The decoder bounds files to 2 MB, 500 nodes and 3,000 nets, checks IDs, coordinates, bit values, port directions and driver uniqueness, and resolves exact component versions locally. Files contain no executable definitions or runtime snapshots. JSON export works independently of IndexedDB. Bundling reusable definitions belongs to M4.
+
+## ADR 010 — Publish drawings as versioned composites
+
+Circuit Builder is the initial module. The app injects one active registry into Learn, Builder and Library. The library extends the M1 registry with bus tools, arithmetic examples and validated custom drawings. Learn uses the subset with one to ten single-bit inputs and single-bit outputs.
+
+A revision stores a drawing, stable component ID, integer version and category. Publishing derives the composite netlist from the drawing. Terminal labels become exact port IDs, constants become fixed internal sources and the remaining instances retain exact references. The engine compiles ordinary hierarchical circuits. Each placement owns its own simulation state. The live inspector traverses the selected snapshot. New revisions and renames leave placements pinned. An explicit upgrade checks every port before changing one reference.
+
+## ADR 011 — Portable libraries and buses
+
+The version 2 drawing codec accepts legacy one-bit v1 files. Switches store unsigned integers and the runtime converts to least-significant-bit-first vectors. Displays put the most significant bit first. Only splitters and joiners adapt bus widths. ADD4 chains four full adders, ADD8 chains two ADD4 instances, and the 4-bit ALU routes arithmetic and logic through multiplexers.
+
+Bundle v1 stores transitive custom revisions as data. Built-ins resolve locally. Import builds a separate registry, validates dependencies, ports and topology and rejects conflicts before replacing the active library. Reimport of identical revisions is safe. The IndexedDB adapter compares the previous serialized library within the write transaction to reject stale replacements. The library is limited to 8 MB, 512 revisions and 32 custom levels. The compiler caps expanded instances at 100,000 per run. Deletion checks local references and asks before clearing affected undo history. External files and other tabs' unsaved drafts are outside the dependency scan.
+
+## ADR 012 — Atomic sequential execution
+
+The registry binds transition functions to serializable edge or level metadata. Combinational plans retain incremental event propagation. Sequential plans resolve nested boundary aliases to primitive drivers, preserving hierarchical paths for snapshots. A topological pass treats edge outputs as sources. Combinational cycles and loops through transparent latches are rejected even when a particular enable value would close a latch.
+
+Tick zero initializes edge storage low and establishes clock levels without generating a rising edge. Each successful update advances one tick. Settle combinational logic and level-sensitive latches, sample all edge devices using their prior clock levels and the same settled signals, then commit every output together. Repeat internally for derived edges until stable. No intermediate state is published. Invalid samples or exhaustion of the evaluation budget leave the previous snapshot and tick intact. This is idealized zero-delay logic without physical setup, hold or propagation delays. Sequential plans currently revisit all leaves each pass.
+
+The headless Simulation reset starts at zero inputs. The editor restarts a session with the selected clock low and other switches preserved. Clock controls schedule input toggles only. Playback targets a wall-clock frequency and may run slower under load. A bounded monitor trace records terminal signals after successful updates. History inspection is read-only. Storage and traces are never serialized. Learn excludes stateful graphs from truth-table exercises. See README for reset, enable and invalid-input semantics.

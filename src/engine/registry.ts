@@ -5,11 +5,17 @@ import {
   type PrimitiveDefinition,
   type CompositeDefinition,
   type Evaluator,
+  type Transition,
   type ComponentInstance,
 } from './model'
 
 type Entry = Readonly<
-  | { kind: 'primitive'; definition: PrimitiveDefinition; evaluate: Evaluator }
+  | {
+      kind: 'primitive'
+      definition: PrimitiveDefinition
+      evaluate: Evaluator
+      transition?: Transition
+    }
   | { kind: 'composite'; definition: CompositeDefinition }
 >
 export const definitionKey = ({ id, version }: DefinitionRef) => id + '@' + version
@@ -19,9 +25,9 @@ export interface Resolver {
 }
 export class ComponentRegistry implements Resolver {
   private readonly entries = new Map<string, Entry>()
-  register(definition: PrimitiveDefinition, evaluate: Evaluator): void
+  register(definition: PrimitiveDefinition, evaluate: Evaluator, transition?: Transition): void
   register(definition: CompositeDefinition): void
-  register(definition: ComponentDefinition, evaluate?: Evaluator) {
+  register(definition: ComponentDefinition, evaluate?: Evaluator, transition?: Transition) {
     const id = definitionKey(definition)
     check(
       definition.id &&
@@ -46,7 +52,17 @@ export class ComponentRegistry implements Resolver {
     }
     if (definition.kind === 'primitive') {
       check(evaluate, 'definition', 'Missing evaluator for ' + id)
-      this.entries.set(id, { kind: 'primitive', definition, evaluate })
+      check(
+        !!transition === !!definition.timing,
+        'definition',
+        'Missing or unexpected transition for ' + id,
+      )
+      this.entries.set(id, {
+        kind: 'primitive',
+        definition,
+        evaluate,
+        ...(transition ? { transition } : {}),
+      })
     } else this.entries.set(id, { kind: 'composite', definition })
   }
   resolve(ref: DefinitionRef) {
@@ -61,4 +77,18 @@ export class ComponentRegistry implements Resolver {
     this.resolve(ref)
     return { id, definition: { id: ref.id, version: ref.version } }
   }
+}
+
+export function hasStorage(
+  registry: Resolver,
+  definition: ComponentDefinition,
+  seen = new Set<string>(),
+): boolean {
+  if (definition.kind === 'primitive') return !!definition.timing
+  const key = definitionKey(definition)
+  if (seen.has(key)) return false
+  seen.add(key)
+  return definition.circuit.instances.some((i) =>
+    hasStorage(registry, registry.resolve(i.definition).definition, seen),
+  )
 }

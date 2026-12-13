@@ -14,3 +14,13 @@ Read ROADMAP.md in full before editing. It defines scope and milestone exit crit
 ## Development
 
 Use strict TypeScript and avoid any. Document consequential decisions in docs/architecture.md. Test new primitives exhaustively, use independent expected vectors and cover composition, isolation and failure paths. Run all checks in CONTRIBUTING.md. Explain any unverified behavior.
+
+## Browser verification and token efficiency
+
+- The user performs manual browser and visual testing. Never open or use the in-app browser, automate manual UI verification, click through the app manually, capture or analyze screenshots, or visually inspect desktop or mobile layouts. Do not introduce browser automation infrastructure as a replacement.
+- Run relevant unit, integration, regression and existing non-visual automated tests, strict type checking, lint, formatting checks and the production build. Distinguish automated results from user-performed manual checks.
+- End each milestone with a concise manual checklist including exact launch commands, features, actions, expected results, edge cases and relevant desktop and mobile checks. Never claim manual verification passed without user confirmation. Where required for acceptance, report implementation complete pending manual acceptance.
+
+## Efficient development workflow
+
+Avoid repeated file reads and redundant reviews. Use targeted tests during development and the full suite at milestone completion. Use specialized agents only for meaningful independent work or technical review. Keep updates concise. Preserve architectural correctness, engineering quality and comprehensive automated coverage.

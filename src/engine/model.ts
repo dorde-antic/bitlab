@@ -33,7 +33,10 @@ interface Contract extends DefinitionRef {
   readonly name: string
   readonly ports: readonly Port[]
 }
-export type PrimitiveDefinition = Contract & { readonly kind: 'primitive' }
+export type PrimitiveDefinition = Contract & {
+  readonly kind: 'primitive'
+  readonly timing?: 'edge' | 'level'
+}
 export type CompositeDefinition = Contract & {
   readonly kind: 'composite'
   readonly circuit: Circuit
@@ -67,3 +70,5 @@ export function check(
 export function portsOf(definition: ComponentDefinition, direction: PortDirection) {
   return definition.ports.filter((port) => port.direction === direction)
 }
+
+export type Transition = (inputs: Signals, previous: SimulationState | undefined) => Signals

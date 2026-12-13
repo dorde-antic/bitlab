@@ -31,7 +31,7 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 
 ### Level 2 — Combinational logic
 - [x] Half adder and full adder
-- [ ] Ripple-carry adders (4-bit and 8-bit)
+- [x] Ripple-carry adders (4-bit and 8-bit)
 - [ ] Half subtractor, full subtractor and adder/subtractor
 - [x] Comparators
 - [x] Multiplexers and demultiplexers
@@ -41,14 +41,14 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 - [ ] ALU with arithmetic, bitwise operations and status flags
 
 ### Level 3 — Sequential logic
-- [ ] SR and D latches
-- [ ] SR, D, JK and T flip-flops (document trigger and invalid-state behavior)
-- [ ] Clock, reset, enable and edge-triggered updates
-- [ ] Parallel registers and register files
+- [x] SR and D latches
+- [x] SR, D, JK and T flip-flops (document trigger and invalid-state behavior)
+- [x] Clock, reset, enable and edge-triggered updates
+- [x] Parallel registers and register files
 - [ ] SISO, SIPO, PISO and PIPO shift registers
 - [ ] Synchronous/asynchronous counters and up/down counters
-- [ ] Finite state machines
-- [ ] Timing diagrams and waveform inspection
+- [x] Finite state machines
+- [x] Timing diagrams and waveform inspection
 
 ### Level 4 — Processor building blocks
 - [ ] Program counter and instruction register
@@ -113,27 +113,31 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 **Exit criteria:** a user can build, simulate, save and reload a full adder from primitive gates.
 
 ### M4 — Reusable Component Library
-- [ ] Define named input/output ports and widths for custom circuits
-- [ ] Implement Save as Component and a generated block symbol
-- [ ] Instantiate a custom component multiple times with independent runtime state
-- [ ] Support nested component definitions and drill-down into internal circuits
-- [ ] Validate dependency graphs; reject recursive definitions
-- [ ] Support multi-bit signals, splitters and joiners
-- [ ] Implement component IDs, versions and explicit upgrade behavior
-- [ ] Export/import component bundles with transitive dependencies
-- [ ] Add library search, categories, rename and dependency-aware deletion
-- [ ] Add built-in reusable examples: full adder, 4-bit adder, 8-bit adder, MUX and ALU
+- [x] Define named input/output ports and widths for custom circuits
+- [x] Implement Save as Component and a generated block symbol
+- [x] Instantiate a custom component multiple times with independent runtime state
+- [x] Support nested component definitions and drill-down into internal circuits
+- [x] Validate dependency graphs; reject recursive definitions
+- [x] Support multi-bit signals, splitters and joiners
+- [x] Implement component IDs, versions and explicit upgrade behavior
+- [x] Export/import component bundles with transitive dependencies
+- [x] Add library search, categories, rename and dependency-aware deletion
+- [x] Add built-in reusable examples: full adder, 4-bit adder, 8-bit adder, MUX and ALU
+
+**Status:** Implementation complete, pending user manual acceptance.
 
 **Exit criteria:** build a full adder once, instantiate it four times inside a 4-bit adder, then reuse that adder inside another circuit. Save/reload preserves hierarchy and behavior.
 
 ### M5 — Sequential simulation and debugging
-- [ ] Define simulation ticks, clock edges and simultaneous state updates
-- [ ] Implement latches and flip-flops with documented reset semantics
-- [ ] Add manual clock step, play/pause and adjustable clock speed
-- [ ] Add registers, shift registers, counters and finite state machines
-- [ ] Implement signal probes, waveform viewer and timing diagrams
-- [ ] Add step-by-step simulation, state inspector and reset
-- [ ] Test independent state across reusable sequential component instances
+- [x] Define simulation ticks, clock edges and simultaneous state updates
+- [x] Implement latches and flip-flops with documented reset semantics
+- [x] Add manual clock step, play/pause and adjustable clock speed
+- [x] Add registers, shift registers, counters and finite state machines
+- [x] Implement signal probes, waveform viewer and timing diagrams
+- [x] Add step-by-step simulation, state inspector and reset
+- [x] Test independent state across reusable sequential component instances
+
+**Status:** Implementation complete, pending user manual acceptance.
 
 **Exit criteria:** a reusable counter and shift register behave correctly across clock cycles; waveform history matches expected transitions.
 
@@ -245,7 +249,7 @@ bitlab/
 ## 7. Additional features / future backlog
 
 ### P1 — High-value extensions
-- [ ] Component sharing through portable JSON bundles
+- [x] Component sharing through portable JSON bundles
 - [ ] User-defined testbenches and reusable test vectors
 - [ ] Waveform export (e.g. VCD)
 - [ ] Circuit templates and example gallery

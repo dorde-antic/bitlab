@@ -1,3 +1,4 @@
+import { binary, word } from '../components/buses'
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { isGate } from '../components/gates'
 import { SymbolIcon } from '../learn/Diagram'
@@ -118,10 +119,11 @@ export function Board({
   }
   const value = (p: Connection) => {
     const node = doc.nodes.find((n) => n.id === owner(p))
-    if (node?.part === 'switch') return doc.switches[node.id]
-    if (node?.part === 'one') return 1
-    if (node?.part === 'zero') return 0
-    return signal(state, p)
+    if (node?.part === 'switch') return binary(word(doc.switches[node.id]!, node.width ?? 1))
+    if (node?.part === 'one') return '1'
+    if (node?.part === 'zero') return '0'
+    const bits = signal(state, p)
+    return bits && binary(bits)
   }
   const active = pending && doc.positions[owner(pending)] ? at(pending) : undefined
   return (
@@ -163,7 +165,7 @@ export function Board({
                   key={pinKey(sink)}
                   data-wire=""
                   className={chosen ? 'chosen' : ''}
-                  data-value={value(driver)}
+                  data-value={value(driver)?.includes('1') ? '1' : '0'}
                   onPointerDown={() => select(sink)}
                 >
                   <title>
@@ -220,20 +222,40 @@ export function Board({
                           : node.part === 'switch'
                             ? 'Switch'
                             : 'Fixed'}
+                        {(node.width ?? 1) > 1 ? ' ×' + node.width : ''}
                       </small>
                       <strong>{node.label}</strong>
                     </span>
-                    {node.part === 'switch' ? (
+                    {node.part === 'switch' && bit && bit.length > 1 ? (
+                      <div className="bit-bank">
+                        {[...bit].map((b, i) => {
+                          const index = bit.length - i - 1
+                          return (
+                            <button
+                              key={index}
+                              aria-label={'Toggle ' + node.label + ' bit ' + index}
+                              aria-pressed={b === '1'}
+                              onClick={() => change(toggle(doc, node.id, index))}
+                            >
+                              {b}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    ) : node.part === 'switch' ? (
                       <button
                         className="flip"
                         aria-label={'Toggle ' + node.label}
-                        aria-pressed={bit === 1}
+                        aria-pressed={bit === '1'}
                         onClick={() => change(toggle(doc, node.id))}
                       >
                         {bit}
                       </button>
                     ) : (
-                      <output data-value={bit} aria-label={node.label + ' value'}>
+                      <output
+                        data-value={bit?.includes('1') ? '1' : '0'}
+                        aria-label={node.label + ' value'}
+                      >
                         {bit ?? '–'}
                       </output>
                     )}
@@ -246,7 +268,8 @@ export function Board({
                       key={port.id}
                       className={'socket ' + (source ? 'source' : 'sink')}
                       style={{ top }}
-                      data-value={v}
+                      data-value={v?.includes('1') ? '1' : '0'}
+                      title={port.id + ' · ' + port.width + ' bit(s)'}
                       aria-pressed={pending !== null && pinKey(pending) === pinKey(pin)}
                       aria-label={[
                         node.label,
@@ -262,7 +285,7 @@ export function Board({
                       <i />
                       {definition && (
                         <span>
-                          {port.id} <b>{v ?? '–'}</b>
+                          {port.id} <b>{v ?? (port.width > 1 ? '[' + port.width + ']' : '–')}</b>
                         </span>
                       )}
                     </button>

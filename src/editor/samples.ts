@@ -1,5 +1,5 @@
 import type { Resolver } from '../engine/registry'
-import { connect, empty, pin, place, type Drawing, type Part } from './document'
+import { resize, toggle, connect, empty, pin, place, type Drawing, type Part } from './document'
 
 // Sample documents exercise the same placement and wiring operations as a blank canvas.
 export function sample(registry: Resolver, full = false): Drawing {
@@ -42,5 +42,28 @@ export function sample(registry: Resolver, full = false): Drawing {
   add('Carry', 'probe', full ? 930 : 490, 190)
   link(full ? 'XOR 2' : 'XOR 1', 'Sum')
   link(full ? 'OR 1' : 'AND 1', 'Carry')
+  return doc
+}
+
+export function timingSample(registry: Resolver, ref: string): Drawing {
+  const part = { id: ref, version: 1 }
+  const d = registry.resolve(part).definition
+  let doc: Drawing = place({ ...empty(), name: d.name }, part, { x: 260, y: 75 }, registry)
+  let left = 0,
+    right = 0
+  for (const p of d.ports) {
+    const input = p.direction === 'input'
+    doc = place(
+      doc,
+      input ? 'switch' : 'probe',
+      { x: input ? 0 : 580, y: input ? left++ * 100 : right++ * 100 + 100 },
+      registry,
+      p.id,
+    )
+    const id = doc.nodes.at(-1)!.id
+    if (p.width > 1) doc = resize(doc, id, p.width)
+    if (['EN', 'SERIAL', 'DATA', 'LOAD'].includes(p.id)) doc = toggle(doc, id)
+    doc = connect(doc, pin(null, id), pin('u1', p.id), registry)
+  }
   return doc
 }
