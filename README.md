@@ -7,7 +7,7 @@ BitLab is an open-source digital logic lab. It opens in **Circuit Builder**. **L
 - Open a circuit block to trace its internal signals. Select a truth-table row to load its inputs. The 4-to-2 encoder requires exactly one high input.
 - Check predictions and missing table cells against the simulator. Use hints, retry or generate a new vector. Mark lessons complete independently of practice scores.
 
-Progress is local to this browser. Use **Learning path → Reset progress** and confirm to clear completed lessons, attempts, last location and word size. No account is needed. Challenges and CPU Workspace remain previews.
+Progress is local to this browser. Use **Learning path → Reset progress** and confirm to clear completed lessons, attempts, last location and word size. No account is needed. CPU Workspace remains a preview.
 
 ## Circuit Builder
 
@@ -37,6 +37,15 @@ The timing diagram records the last 128 settled samples of boundary inputs, cons
 - **4-bit Register** captures BUS when LOAD is high. **4-bit Counter** increments modulo 16 when EN is high. **Parity FSM** toggles ODD on each rising edge with DATA high.
 - D, T, SR and JK flip-flops sample on rising edges. RESET is active high and synchronous. D latches track D while EN is high. SR latches respond directly to S and R. Latch RESET acts immediately. RESET has priority. Simultaneous S and R are invalid when sampled. JK toggles when J and K are both high.
 - **Reset inputs** lowers switches. **Reset simulation** initializes storage and trace, lowers the chosen clock and preserves other switches. Transparent latches can immediately follow active inputs. Rewiring, replacing parts, editing part labels, undoing input changes and reopening drawings start a fresh run. Drawings and bundles store circuit structure and switch values only.
+
+## Challenges and testbench
+
+Choose **Challenges** to use the current canvas. Choose a challenge, then **Load starter** for its named inputs and probes. Save other work first. Selecting a different challenge leaves the drawing alone. A starter or worked example replaces it and can be undone. **Run tests** checks the current design in a fresh session. The first 20 failures show the row, inputs, expected and actual outputs, and differing pins.
+
+- Start with C01 (NAND), C04 (addition), C07 (selection) or C10 (storage). Passing unlocks the next challenge in that track. Attempts, completions and saved vectors stay in this browser. Worked solutions are optional and editable. Running a worked solution can earn completion.
+- For C04, connect two Half Adders and an OR, or build equivalent logic. Keep the starter port names. After 8/8, select **Save passing component** and publish locally. Open C05, load its starter and place four copies from the palette. Split both operands, pass carry from bit 0 to bit 3, then join the sums. Passing requires 512/512.
+- C01–C05 and C07–C09 check every input combination. C06 uses 288 boundary and carry cases. C10–C13 use ordered latch or clock samples. Sampled passes only establish the tested behavior.
+- **Custom testbench** works on any valid drawing with unique switch and probe labels. Enter one space-separated binary word per port in the displayed order, with `->` separating inputs and expected outputs. Use exact widths, most significant bit first. For a half adder with outputs SUM then CARRY, try `0 1 -> 1 0` and `1 1 -> 0 1` on separate lines. The first row initializes the session. Include low and high clock rows to generate rising edges. Save vectors to reuse them with the same ordered port signature.
 
 ## Local development
 

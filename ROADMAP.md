@@ -142,13 +142,15 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 **Exit criteria:** a reusable counter and shift register behave correctly across clock cycles; waveform history matches expected transitions.
 
 ### M6 — Challenges and automated testbench
-- [ ] Define challenge format: objective, allowed components, starter circuit, hints and test cases
-- [ ] Implement combinational exhaustive tests and sequential clock-driven test sequences
-- [ ] Display pass/fail results, expected vs actual values and failing vectors
-- [ ] Save progress locally and unlock subsequent challenges
-- [ ] Allow users to save successful circuits to their component library
-- [ ] Support reference implementations and optional solutions
-- [ ] Add custom testbench editor for free-form circuits
+- [x] Define challenge format: objective, allowed components, starter circuit, hints and test cases
+- [x] Implement combinational exhaustive tests and sequential clock-driven test sequences
+- [x] Display pass/fail results, expected vs actual values and failing vectors
+- [x] Save progress locally and unlock subsequent challenges
+- [x] Allow users to save successful circuits to their component library
+- [x] Support reference implementations and optional solutions
+- [x] Add custom testbench editor for free-form circuits
+
+**Status:** Implementation complete for C01–C13, pending user manual acceptance. C14–C20 depend on later CPU work.
 
 **Exit criteria:** users complete a full-adder challenge, save their solution and reuse it in a multi-bit adder challenge. Tests evaluate behavior rather than requiring a specific topology.
 
@@ -250,7 +252,7 @@ bitlab/
 
 ### P1 — High-value extensions
 - [x] Component sharing through portable JSON bundles
-- [ ] User-defined testbenches and reusable test vectors
+- [x] User-defined testbenches and reusable test vectors
 - [ ] Waveform export (e.g. VCD)
 - [ ] Circuit templates and example gallery
 - [ ] Circuit annotations and documentation

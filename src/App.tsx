@@ -19,6 +19,7 @@ export function App() {
   const [store] = useState(() => progressStore(() => window.localStorage))
 
   const [page, setPage] = useState<string>('Circuit Builder')
+  const editing = page === 'Circuit Builder' || page === 'Challenges'
   return (
     <>
       <header>
@@ -53,7 +54,7 @@ export function App() {
           </nav>
         </div>
       </header>
-      <main className={page === 'Circuit Builder' ? 'editor-main' : ''}>
+      <main className={editing ? 'editor-main' : ''}>
         {warning && <p role="alert">{warning}</p>}
         {!ready && <p>Loading library…</p>}
         {ready && (
@@ -63,12 +64,13 @@ export function App() {
             libraryOpen={page === 'Component Library'}
             goToBuilder={() => setPage('Circuit Builder')}
             store={circuits}
-            active={page === 'Circuit Builder'}
+            active={editing}
+            challengesOpen={page === 'Challenges'}
           />
         )}
         {!ready || page === 'Component Library' ? null : page === 'Learn' ? (
           <Learn registry={catalog.registry} store={store} />
-        ) : page === 'Circuit Builder' ? null : (
+        ) : editing ? null : (
           <>
             <h1>{page}</h1>
             <p>This module is planned for a future release.</p>

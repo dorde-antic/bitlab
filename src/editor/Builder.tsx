@@ -1,3 +1,5 @@
+import { Panel } from '../challenges/Panel'
+import { challengeStore } from '../storage/challenges'
 import { LibraryPanel, PublishForm } from '../library/LibraryPanel'
 import { library, removeRevision, type Library } from '../library/catalog'
 import { upgrade } from '../library/definitions'
@@ -60,12 +62,22 @@ interface Props {
   catalog: Library
   saveLibrary: (next: Library) => Promise<void>
   libraryOpen: boolean
+  challengesOpen?: boolean
   goToBuilder: () => void
   store: CircuitStore
   active: boolean
 }
-export function Builder({ catalog, saveLibrary, libraryOpen, goToBuilder, store, active }: Props) {
+export function Builder({
+  challengesOpen,
+  catalog,
+  saveLibrary,
+  libraryOpen,
+  goToBuilder,
+  store,
+  active,
+}: Props) {
   const { registry } = catalog
+  const [checks] = useState(() => challengeStore(() => window.localStorage))
   const [publishing, publish] = useState(false)
   const [inspect, inspectPart] = useState(false)
   const monitor = useMemo(() => new Monitor(registry), [registry])
@@ -339,6 +351,19 @@ export function Builder({ catalog, saveLibrary, libraryOpen, goToBuilder, store,
             {status}
           </span>
         </div>
+        {challengesOpen && (
+          <Panel
+            doc={doc}
+            registry={registry}
+            store={checks}
+            replace={(d) => {
+              publish(false)
+              search('')
+              replace(d)
+            }}
+            publish={() => publish(true)}
+          />
+        )}
         {publishing && (
           <PublishForm
             key={revision}
