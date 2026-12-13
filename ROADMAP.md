@@ -23,9 +23,9 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 ## 3. Learning levels and component catalog
 
 ### Level 1 — Digital fundamentals
-- [ ] Binary, decimal and hexadecimal conversion
-- [ ] Unsigned and signed integers, two's complement
-- [ ] Boolean algebra and truth tables
+- [x] Binary, decimal and hexadecimal conversion
+- [x] Unsigned and signed integers, two's complement
+- [x] Boolean algebra and truth tables
 - [x] AND, OR, NOT, NAND, NOR, XOR, XNOR, buffer
 - [ ] Interactive input switches, output indicators and constants
 
@@ -33,8 +33,8 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 - [x] Half adder and full adder
 - [ ] Ripple-carry adders (4-bit and 8-bit)
 - [ ] Half subtractor, full subtractor and adder/subtractor
-- [ ] Comparators
-- [ ] Multiplexers and demultiplexers
+- [x] Comparators
+- [x] Multiplexers and demultiplexers
 - [ ] Encoders, priority encoders and decoders
 - [ ] Logical, arithmetic and circular shifts; barrel shifter
 - [ ] Seven-segment decoder/display
@@ -91,12 +91,12 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 **Exit criteria:** all primitive truth tables pass; a headless full adder produces correct outputs for all eight input combinations; invalid circuits produce useful diagnostics.
 
 ### M2 — Learn module
-- [ ] Build component catalog and lesson pages
+- [x] Build component catalog and lesson pages
 - [x] Render interactive gate diagrams with input toggles and live outputs
 - [x] Display truth tables, Boolean expressions and explanations
-- [ ] Add binary conversion and arithmetic exercises
-- [ ] Implement half/full adder, MUX, decoder and comparator lessons
-- [ ] Add navigation and local progress tracking
+- [x] Add binary conversion and arithmetic exercises
+- [x] Implement half/full adder, MUX, decoder and comparator lessons
+- [x] Add navigation and local progress tracking
 
 **Exit criteria:** users can explore basic gates and combinational circuits using the real simulation engine, not separate hardcoded calculators.
 

@@ -23,8 +23,23 @@ export function layout(definition: CompositeDefinition, registry: Resolver) {
   }
   const groups: string[][] = []
   for (const { id } of instances) (groups[column(id)] ??= []).push(id)
+  // Reserve independent vertical tracks for nets sharing a column gap.
+  const tracks = Array.from({ length: groups.length + 1 }, () => new Set<string>())
+  let bypasses = 0
+  for (const net of nets) {
+    const from = net.driver.instanceId === null ? 0 : column(net.driver.instanceId) + 1
+    tracks[from]!.add(net.id)
+    for (const sink of net.sinks) {
+      const to = sink.instanceId === null ? groups.length : column(sink.instanceId)
+      if (from !== to) {
+        tracks[to]!.add(net.id)
+        bypasses++
+      }
+    }
+  }
+  const lanes = tracks.map((t) => [...t])
   const blockWidth = 120
-  const gap = 44
+  const gap = Math.max(44, ...lanes.map((l) => 16 + 7 * l.length))
   const edge = 80
   const width = edge * 2 + gap + groups.length * (blockWidth + gap)
   const count = (d: ComponentDefinition) =>
@@ -36,8 +51,9 @@ export function layout(definition: CompositeDefinition, registry: Resolver) {
   const blockHeight = 52 + 26 * Math.max(1, ...items.map((item) => count(item.component)))
   const height = Math.max(
     300,
-    80 + count(definition) * 48,
-    84 + Math.max(1, ...groups.map((g) => g.length)) * (blockHeight + 30),
+    72 + (count(definition) - 1) * 62,
+    Math.max(84, 36 + bypasses * 20) +
+      Math.max(1, ...groups.map((g) => g.length)) * (blockHeight + 30),
   )
   const blocks = items.map(({ id, component }) => {
     const level = column(id)
@@ -65,12 +81,14 @@ export function layout(definition: CompositeDefinition, registry: Resolver) {
   }
   let upper = 0,
     lower = 0
-  const wires = nets.flatMap(({ id, driver, sinks }, i) =>
+  const wires = nets.flatMap(({ id, driver, sinks }) =>
     sinks.map((sink, j) => {
       const from = position(driver, true)
       const to = position(sink, false)
-      const start = from.x + 9 + (i % 4) * 7
-      const end = to.x - 8 - (i % 4) * 7
+      const startLane = driver.instanceId === null ? 0 : column(driver.instanceId) + 1
+      const endLane = sink.instanceId === null ? groups.length : column(sink.instanceId)
+      const start = from.x + 10 + lanes[startLane]!.indexOf(id) * 7
+      const end = to.x - gap + 10 + lanes[endLane]!.indexOf(id) * 7
       const long = to.x - from.x > gap
       const track = !long
         ? 0

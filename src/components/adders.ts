@@ -1,14 +1,6 @@
-import type { Connection, Net, Port, CompositeDefinition } from '../engine/model'
+import type { CompositeDefinition } from '../engine/model'
 import type { ComponentRegistry } from '../engine/registry'
-
-const pin = (instanceId: string | null, portId: string): Connection => ({ instanceId, portId })
-const boundary = (id: string) => pin(null, id)
-const net = (id: string, driver: Connection, ...sinks: Connection[]): Net => ({ id, driver, sinks })
-const ports = (inputs: string[], outputs: string[]): Port[] => [
-  ...inputs.map((id) => ({ id, direction: 'input' as const, width: 1 })),
-  ...outputs.map((id) => ({ id, direction: 'output' as const, width: 1 })),
-]
-
+import { pin, net, ports, boundary } from './netlist'
 export function registerAdders(registry: ComponentRegistry) {
   const gate = (id: string, name: string) => registry.instantiate({ id, version: 1 }, name)
   const half: CompositeDefinition = {

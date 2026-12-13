@@ -1,3 +1,4 @@
+import { registerCombinational } from './combinational'
 import { registerAdders } from './adders'
 import type {
   Bit,
@@ -88,6 +89,7 @@ export function createRegistry() {
     unary((a) => a),
   )
   registerAdders(registry)
+  registerCombinational(registry)
   return registry
 }
 export function isGate(definition: ComponentDefinition): definition is Gate {

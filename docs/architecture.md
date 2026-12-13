@@ -34,3 +34,15 @@ This is zero-delay binary combinational execution. Future sequential components 
 HALF_ADDER fans A and B out to XOR and AND. FULL_ADDER connects two independent HALF_ADDER instances, routes the first sum and CARRY_IN into the second, and ORs the carries. Both use the same registry, runner and truth-table generator as primitive gates.
 
 The read-only viewer derives columns, port coordinates and wire routes from the visible circuit in src/learn/layout.ts. Selecting an instance follows its local ID through both the definition and the current snapshot. Root input controls remain active while inspecting descendants. Coordinates and selection paths never enter the netlist. The layout targets small acyclic circuits and scrolls horizontally when necessary. The playground limits exhaustive tables to ten single-bit inputs.
+
+## ADR 006 — Lesson data and circuit practice
+
+Learn joins structured fundamentals and teaching notes with versioned registry entries. Names, ports, symbols and executable behavior come from the registry. The catalog searches component lessons only. Prerequisites are advisory. A learner can open any topic directly.
+
+Each lesson contains ordered interactive blocks and exercise specifications. Reuse an existing block by adding data. New interaction types require a shared renderer and tests. The practice generator uses a deterministic seed and samples truth-table rows from the headless engine in declared port order. Prediction and table exercises hide expected cells until submission. The non-priority encoder assumes exactly one high input. Its raw gate outputs remain inspectable on other rows, which are excluded from exercises.
+
+The number lab uses unsigned patterns at 4, 8 or 16 bits. Signed values use two’s complement. Narrowing drops high bits and widening zero-extends the pattern. Addition and subtraction record each column’s incoming and outgoing carry or borrow. Signed overflow is checked against the exact signed result.
+
+## ADR 007 — Local learning progress
+
+Learn accepts a ProgressStore. The browser adapter stores version 1 JSON under bitlab.learn. Completion is an explicit choice independent of solving an exercise. Attempts, solved status, question seed, last visited lesson and word width are local to the browser. The adapter recovers from malformed or unknown versions using defaults. A failed write keeps state in memory and shows a warning. A confirmed reset replaces only BitLab learning progress. Circuit persistence remains separate.

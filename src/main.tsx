@@ -1,8 +1,10 @@
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createRegistry } from './components/gates'
-import { Playground } from './learn/Playground'
+import { Learn } from './learn/Learn'
+import { progressStore } from './storage/progress'
 import './styles.css'
+import './learn/learn.css'
 
 const modules = [
   ['Learn', 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],
@@ -13,6 +15,7 @@ const modules = [
 ] as const
 function App() {
   const [registry] = useState(createRegistry)
+  const [store] = useState(() => progressStore(() => window.localStorage))
   const [page, setPage] = useState<string>('Learn')
   return (
     <>
@@ -48,13 +51,13 @@ function App() {
       </header>
       <main>
         {page === 'Learn' ? (
-          <Playground registry={registry} />
+          <Learn registry={registry} store={store} />
         ) : (
           <>
             <h1>{page}</h1>
             <p>This module is planned for a future release.</p>
             <button className="back" onClick={() => setPage('Learn')}>
-              ← Back to logic gates
+              ← Back to Learn
             </button>
           </>
         )}

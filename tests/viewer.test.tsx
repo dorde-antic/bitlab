@@ -38,6 +38,12 @@ for (const definition of registry.list()) {
     const initial = render()
     expect(initial.match(/class="block"/g)).toHaveLength(instances.length)
     expect(initial.match(/<title>/g)).toHaveLength(scene.wires.length)
+    if (!definition.ports.some((p) => p.id === 'SUM')) {
+      const first = definition.ports.find((p) => p.direction === 'input')!
+      session.update({ [first.id]: [1] })
+      expect(render()).not.toBe(initial)
+      return
+    }
     expect(initial).toContain('SUM<b>0</b>')
     session.update({ A: [1] })
     expect(render()).toContain('SUM<b>1</b>')

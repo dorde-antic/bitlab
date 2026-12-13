@@ -1,6 +1,13 @@
 # BitLab
 
-An open-source digital logic lab. Explore eight primitive gates and two adders in **Learn** by toggling inputs or selecting truth-table rows. Select a block inside an adder to inspect its live signals. Use the instance path to return to a parent. Reset sets every input to zero. The other four modules are navigation previews.
+BitLab is an open-source digital logic lab. **Learn** offers 30 lessons across eight topics. Choose the learning path, search the 19-component catalog, or jump straight into the playground. There are no locked prerequisites.
+
+- Toggle bits or enter binary, decimal and hex values. Compare unsigned and signed readings at 4, 8 or 16 bits.
+- Follow carries and borrows one column at a time. Try 7 + 1 and 15 + 1 with a four-bit word.
+- Open a circuit block to trace its internal signals. Select a truth-table row to load its inputs. The 4-to-2 encoder requires exactly one high input.
+- Check predictions and missing table cells against the simulator. Use hints, retry or generate a new vector. Mark lessons complete independently of practice scores.
+
+Progress is local to this browser. Use **Learning path → Reset progress** and confirm to clear completed lessons, attempts, last location and word size. No account is needed. The other four top-level modules remain previews.
 
 ## Local development
 
