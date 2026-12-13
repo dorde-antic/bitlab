@@ -46,3 +46,15 @@ The number lab uses unsigned patterns at 4, 8 or 16 bits. Signed values use two�
 ## ADR 007 — Local learning progress
 
 Learn accepts a ProgressStore. The browser adapter stores version 1 JSON under bitlab.learn. Completion is an explicit choice independent of solving an exercise. Attempts, solved status, question seed, last visited lesson and word width are local to the browser. The adapter recovers from malformed or unknown versions using defaults. A failed write keeps state in memory and shows a warning. A confirmed reset replaces only BitLab learning progress. Circuit persistence remains separate.
+
+## ADR 008 — Edit a drawing and simulate a temporary composite
+
+The immutable drawing in `src/editor/document.ts` holds labeled instances, versioned registry references, terminal types and single-driver nets. Positions and switch settings live in separate maps keyed by stable node IDs. The palette uses the registry's one-bit components. The examples use the same placement and connection operations as user edits.
+
+The monitor in `src/editor/runtime.ts` maps switches and constants to boundary inputs and probes to boundary outputs. Its resolver exposes a temporary root only to that simulation. Changes to nodes or nets rebuild the session. Switch edits use incremental propagation and moves reuse the current result. The editor allows incomplete drafts and identifies missing inputs. Until the entire circuit validates, derived values display a dash. The engine diagnoses feedback.
+
+Board renders HTML controls and SVG branches in one transformed coordinate space. Geometry derives orthogonal routes from port positions without obstacle avoidance. Drag previews stay outside the 100-edit undo history until release. Selection, camera and history are transient.
+
+## ADR 009 — Explicit local saves and portable drawings
+
+The injected CircuitStore in `src/storage/circuits.ts` stores version 1 JSON by name in IndexedDB. Saves include switch settings and layout. Each load and file import goes through the same decoder before replacing the current drawing. The decoder bounds files to 2 MB, 500 nodes and 3,000 nets, checks IDs, coordinates, bit values, port directions and driver uniqueness, and resolves exact component versions locally. Files contain no executable definitions or runtime snapshots. JSON export works independently of IndexedDB. Bundling reusable definitions belongs to M4.

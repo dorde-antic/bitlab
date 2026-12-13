@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { createRegistry } from './components/gates'
 import { Learn } from './learn/Learn'
 import { progressStore } from './storage/progress'
+import { Builder } from './editor/Builder'
+import { circuits } from './storage/circuits'
 import './styles.css'
 import './learn/learn.css'
 
@@ -16,6 +18,7 @@ const modules = [
 function App() {
   const [registry] = useState(createRegistry)
   const [store] = useState(() => progressStore(() => window.localStorage))
+  const [started, start] = useState(false)
   const [page, setPage] = useState<string>('Learn')
   return (
     <>
@@ -37,7 +40,10 @@ function App() {
             {modules.map(([name, path]) => (
               <button
                 key={name}
-                onClick={() => setPage(name)}
+                onClick={() => {
+                  if (name === 'Circuit Builder') start(true)
+                  setPage(name)
+                }}
                 aria-current={page === name ? 'page' : undefined}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -49,10 +55,13 @@ function App() {
           </nav>
         </div>
       </header>
-      <main>
+      <main className={page === 'Circuit Builder' ? 'editor-main' : ''}>
+        {started && (
+          <Builder registry={registry} store={circuits} active={page === 'Circuit Builder'} />
+        )}
         {page === 'Learn' ? (
           <Learn registry={registry} store={store} />
-        ) : (
+        ) : page === 'Circuit Builder' ? null : (
           <>
             <h1>{page}</h1>
             <p>This module is planned for a future release.</p>

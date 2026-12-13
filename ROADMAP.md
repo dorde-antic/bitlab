@@ -27,7 +27,7 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 - [x] Unsigned and signed integers, two's complement
 - [x] Boolean algebra and truth tables
 - [x] AND, OR, NOT, NAND, NOR, XOR, XNOR, buffer
-- [ ] Interactive input switches, output indicators and constants
+- [x] Interactive input switches, output indicators and constants
 
 ### Level 2 — Combinational logic
 - [x] Half adder and full adder
@@ -101,14 +101,14 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 **Exit criteria:** users can explore basic gates and combinational circuits using the real simulation engine, not separate hardcoded calculators.
 
 ### M3 — Circuit Builder MVP
-- [ ] Implement canvas, component palette, drag/drop, pan and zoom
-- [ ] Add ports, wires, junctions and visible signal values
-- [ ] Connect/disconnect, select, move, delete, duplicate components
-- [ ] Add input switches, constants and output probes
-- [ ] Implement undo/redo and keyboard shortcuts
-- [ ] Validate connections and surface engine errors
-- [ ] Save/load circuits locally; import/export versioned JSON
-- [ ] Add sample circuits and reset controls
+- [x] Implement canvas, component palette, drag/drop, pan and zoom
+- [x] Add ports, wires, junctions and visible signal values
+- [x] Connect/disconnect, select, move, delete, duplicate components
+- [x] Add input switches, constants and output probes
+- [x] Implement undo/redo and keyboard shortcuts
+- [x] Validate connections and surface engine errors
+- [x] Save/load circuits locally; import/export versioned JSON
+- [x] Add sample circuits and reset controls
 
 **Exit criteria:** a user can build, simulate, save and reload a full adder from primitive gates.
 

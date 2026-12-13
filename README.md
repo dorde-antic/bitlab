@@ -7,7 +7,17 @@ BitLab is an open-source digital logic lab. **Learn** offers 30 lessons across e
 - Open a circuit block to trace its internal signals. Select a truth-table row to load its inputs. The 4-to-2 encoder requires exactly one high input.
 - Check predictions and missing table cells against the simulator. Use hints, retry or generate a new vector. Mark lessons complete independently of practice scores.
 
-Progress is local to this browser. Use **Learning path → Reset progress** and confirm to clear completed lessons, attempts, last location and word size. No account is needed. The other four top-level modules remain previews.
+Progress is local to this browser. Use **Learning path → Reset progress** and confirm to clear completed lessons, attempts, last location and word size. No account is needed. Component Library, Challenges and CPU Workspace remain previews.
+
+## Circuit Builder
+
+Start with the half adder, choose **Open → Full adder**, or select **New**. To try the full adder, turn on A and B. Sum should read 0 and Carry should read 1. Turn on Carry in and both outputs should read 1.
+
+- Drag parts from the palette or click to place them. Drag the grid to pan, scroll to zoom, or use **Fit**. On a phone, scroll the palette horizontally and zoom in to reach individual ports.
+- Click an output and an input in either order. Repeat from the same output to branch. Click a wire near its destination and select **Disconnect** to remove that branch. A dot marks a junction. Crossing wires alone do not connect.
+- Select a part to rename, move, duplicate or delete it. Press Enter on a focused part to select it. Arrow keys move it, Shift increases the step, and Escape cancels selection or wiring. Use Ctrl or ⌘ with D to duplicate, Z to undo and Shift+Z to redo.
+- Connect every input before reading results. A dash means unresolved. **Reset inputs** returns switches to zero and preserves constants.
+- Edit the circuit name and click **Save** before reloading. **Open** lists saves in this browser on this origin. Use **Export JSON** and **Import** to move a drawing between browsers. Learning progress is stored separately.
 
 ## Local development
 
@@ -45,6 +55,6 @@ console.log(session.state.children.get('second')?.outputs) // SUM [0], CARRY [1]
 session.reset()
 ```
 
-The runner evaluates acyclic combinational hierarchies. Timing, saved projects, the canvas editor and CPU tools are future work. See the [roadmap](ROADMAP.md), [architecture decisions](docs/architecture.md) and [contribution guide](CONTRIBUTING.md).
+The runner evaluates acyclic combinational hierarchies. Timing, custom component packaging and CPU tools are future work. See the [roadmap](ROADMAP.md), [architecture decisions](docs/architecture.md) and [contribution guide](CONTRIBUTING.md).
 
 [MIT license](LICENSE)
