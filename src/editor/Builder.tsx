@@ -1,3 +1,5 @@
+import { Workspace } from '../cpu/Workspace'
+import { expand } from './expand'
 import { Panel } from '../challenges/Panel'
 import { challengeStore } from '../storage/challenges'
 import { LibraryPanel, PublishForm } from '../library/LibraryPanel'
@@ -62,12 +64,14 @@ interface Props {
   catalog: Library
   saveLibrary: (next: Library) => Promise<void>
   libraryOpen: boolean
+  cpuOpen?: boolean
   challengesOpen?: boolean
   goToBuilder: () => void
   store: CircuitStore
   active: boolean
 }
 export function Builder({
+  cpuOpen = false,
   challengesOpen,
   catalog,
   saveLibrary,
@@ -77,6 +81,10 @@ export function Builder({
   active,
 }: Props) {
   const { registry } = catalog
+  const [visitedCpu, visit] = useState(cpuOpen)
+  useEffect(() => {
+    if (cpuOpen) visit(true)
+  }, [cpuOpen])
   const [checks] = useState(() => challengeStore(() => window.localStorage))
   const [publishing, publish] = useState(false)
   const [inspect, inspectPart] = useState(false)
@@ -244,6 +252,18 @@ export function Builder({
   const status = reading.error ?? (doc.nodes.length ? 'Simulation live' : 'Empty circuit')
   return (
     <>
+      {(cpuOpen || visitedCpu) && (
+        <Workspace
+          active={cpuOpen}
+          registry={registry}
+          open={(target) => {
+            search('')
+            publish(false)
+            replace(expand(target, registry))
+            goToBuilder()
+          }}
+        />
+      )}
       {libraryOpen && (
         <LibraryPanel
           catalog={catalog}

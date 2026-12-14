@@ -7,7 +7,7 @@ BitLab is an open-source digital logic lab. It opens in **Circuit Builder**. **L
 - Open a circuit block to trace its internal signals. Select a truth-table row to load its inputs. The 4-to-2 encoder requires exactly one high input.
 - Check predictions and missing table cells against the simulator. Use hints, retry or generate a new vector. Mark lessons complete independently of practice scores.
 
-Progress is local to this browser. Use **Learning path → Reset progress** and confirm to clear completed lessons, attempts, last location and word size. No account is needed. CPU Workspace remains a preview.
+Progress is local to this browser. Use **Learning path → Reset progress** and confirm to clear completed lessons, attempts, last location and word size. No account is needed.
 
 ## Circuit Builder
 
@@ -47,6 +47,12 @@ Choose **Challenges** to use the current canvas. Choose a challenge, then **Load
 - C01–C05 and C07–C09 check every input combination. C06 uses 288 boundary and carry cases. C10–C13 use ordered latch or clock samples. Sampled passes only establish the tested behavior.
 - **Custom testbench** works on any valid drawing with unique switch and probe labels. Enter one space-separated binary word per port in the displayed order, with `->` separating inputs and expected outputs. Use exact widths, most significant bit first. For a half adder with outputs SUM then CARRY, try `0 1 -> 1 0` and `1 1 -> 0 1` on separate lines. The first row initializes the session. Include low and high clock rows to generate rising edges. Save vectors to reuse them with the same ordered port signature.
 
+## CPU Workspace
+
+Select **CPU Workspace** and run the preloaded sum program. At HALT, R0, R3 and RAM[3] should read `0F` (15). Use **Clock cycle** for a single phase, **Step instruction** for one instruction and **Inspect circuit** to follow the live datapath. Click a ROM row to toggle a breakpoint. Load assembly or hexadecimal words, or open the reference processor in Builder and publish a modified version.
+
+See the [CPU reference](docs/cpu.md) for the instruction set, sample machine code and custom processor interface. Programs stay in memory until reload.
+
 ## Local development
 
 Use Node.js 22.13+ on the 22.x line and npm. Run `npm ci`, then `npm run dev` and open the URL Vite prints.
@@ -83,6 +89,6 @@ console.log(session.state.children.get('second')?.outputs) // SUM [0], CARRY [1]
 session.reset()
 ```
 
-The runner supports combinational and sequential circuits. CPU tools are future work. See the [roadmap](ROADMAP.md), [architecture decisions](docs/architecture.md) and [contribution guide](CONTRIBUTING.md).
+The runner supports combinational and sequential circuits. See the [roadmap](ROADMAP.md), [architecture decisions](docs/architecture.md) and [contribution guide](CONTRIBUTING.md).
 
 [MIT license](LICENSE)

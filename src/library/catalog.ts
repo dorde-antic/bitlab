@@ -1,4 +1,5 @@
-import {registerProcessor} from '../cpu/processor'; import { registerSequential } from '../components/sequential'
+import { registerProcessor } from '../cpu/processor'
+import { registerSequential } from '../components/sequential'
 import { sequentialRunner } from '../engine/sequential'
 import { createRegistry } from '../components/gates'
 import { registerBuses } from '../components/buses'

@@ -1,9 +1,9 @@
-import {portsOf,type ComponentDefinition} from '../engine/model'
-import type {Resolver} from '../engine/registry'
-import {empty,place,resize,connect,pin,type Drawing} from './document'
-import {layout} from '../learn/layout'
-export function terminals(target:ComponentDefinition,title:string,r:Resolver):Drawing {
-  let doc: Drawing = { ...empty(), name:title }
+import { portsOf, type ComponentDefinition } from '../engine/model'
+import type { Resolver } from '../engine/registry'
+import { empty, place, resize, connect, pin, type Drawing } from './document'
+import { layout } from '../learn/layout'
+export function terminals(target: ComponentDefinition, title: string, r: Resolver): Drawing {
+  let doc: Drawing = { ...empty(), name: title }
   for (const direction of ['input', 'output'] as const) {
     for (const [i, p] of portsOf(target, direction).entries()) {
       doc = place(
@@ -20,10 +20,10 @@ export function terminals(target:ComponentDefinition,title:string,r:Resolver):Dr
 }
 
 // Expand one level into normal editable parts. No reference block is placed on the canvas.
-export function expand(target: ComponentDefinition,r:Resolver,title=target.name):Drawing {
+export function expand(target: ComponentDefinition, r: Resolver, title = target.name): Drawing {
   if (target.kind !== 'composite') throw new Error('Expected a composite example.')
   const scene = layout(target, r)
-  let doc = terminals(target,title,r)
+  let doc = terminals(target, title, r)
   const ids = new Map<string, string>()
   for (const n of doc.nodes) {
     ids.set(n.label, n.id)

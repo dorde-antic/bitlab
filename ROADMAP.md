@@ -38,7 +38,7 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 - [ ] Encoders, priority encoders and decoders
 - [ ] Logical, arithmetic and circular shifts; barrel shifter
 - [ ] Seven-segment decoder/display
-- [ ] ALU with arithmetic, bitwise operations and status flags
+- [x] ALU with arithmetic, bitwise operations and status flags
 
 ### Level 3 — Sequential logic
 - [x] SR and D latches
@@ -51,20 +51,20 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 - [x] Timing diagrams and waveform inspection
 
 ### Level 4 — Processor building blocks
-- [ ] Program counter and instruction register
+- [x] Program counter and instruction register
 - [ ] Register file and accumulator
-- [ ] ALU and flags register
-- [ ] ROM, RAM and address decoding
+- [x] ALU and flags register
+- [x] ROM, RAM and address decoding
 - [ ] Instruction decoder and control unit
-- [ ] Data/address buses and datapath routing
-- [ ] Fetch/decode/execute sequencing
+- [x] Data/address buses and datapath routing
+- [x] Fetch/decode/execute sequencing
 
 ### Level 5 — Build a CPU
-- [ ] Define a small documented 8-bit instruction set architecture (ISA)
-- [ ] Assemble CPU from reusable components
+- [x] Define a small documented 8-bit instruction set architecture (ISA)
+- [x] Assemble CPU from reusable components
 - [ ] Execute machine code and inspect state
 - [ ] Assemble text instructions into machine code
-- [ ] Run example programs: arithmetic, loops, conditional branches
+- [x] Run example programs: arithmetic, loops, conditional branches
 
 ## 4. Implementation milestones
 
@@ -150,19 +150,21 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 - [x] Support reference implementations and optional solutions
 - [x] Add custom testbench editor for free-form circuits
 
-**Status:** Implementation complete for C01–C13, pending user manual acceptance. C14–C20 depend on later CPU work.
+**Status:** Implementation complete for C01–C13, pending user manual acceptance. C14–C20 are pending as guided exercises.
 
 **Exit criteria:** users complete a full-adder challenge, save their solution and reuse it in a multi-bit adder challenge. Tests evaluate behavior rather than requiring a specific topology.
 
 ### M7 — Processor components and CPU workspace
-- [ ] Define an educational 8-bit ISA, instruction encoding, registers, address width and memory model
-- [ ] Implement ROM/RAM with explicit read/write timing
-- [ ] Build register file, ALU, flags, PC, instruction register and control unit
-- [ ] Assemble a reference CPU from hierarchical components
-- [ ] Add machine-code loader and execution controls
-- [ ] Implement assembler with labels, diagnostics and example programs
-- [ ] Add CPU debugger: registers, memory, PC, current instruction, breakpoints and single-step
-- [ ] Test arithmetic, load/store, branches, loops and halt
+- [x] Define an educational 8-bit ISA, instruction encoding, registers, address width and memory model
+- [x] Implement ROM/RAM with explicit read/write timing
+- [x] Build register file, ALU, flags, PC, instruction register and control unit
+- [x] Assemble a reference CPU from hierarchical components
+- [x] Add machine-code loader and execution controls
+- [x] Implement assembler with labels, diagnostics and example programs
+- [x] Add CPU debugger: registers, memory, PC, current instruction, breakpoints and single-step
+- [x] Test arithmetic, load/store, branches, loops and halt
+
+**Status:** Implementation complete, pending user manual acceptance. See [CPU reference](docs/cpu.md).
 
 **Exit criteria:** a user-built CPU executes a documented sample program correctly; its internal components can be inspected and reused.
 

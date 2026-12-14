@@ -88,3 +88,11 @@ The headless runner converts the submission through the library's existing port 
 Combinational suites reject storage and enumerate up to 12 input bits. The 17-bit input space of ADD8 uses a deterministic 12 × 12 × 2 boundary suite. Stateful suites retain one session per run, starting with initialization and sampling both clock levels including hold and reset. Custom benches accept 1–4096 complete rows. Parsing validates digit counts, widths and order. The runner validates both sides, counts every mismatch row once and retains the first 20 for display. Tests are synchronous, so large nested designs may take time.
 
 The UI associates a report with its drawing's nodes and nets. Edits invalidate stale results while live toggles and moves do not. Local storage under bitlab.challenges v1 holds attempts, completed IDs and custom vector text by ordered terminal signature. A denied write keeps current progress in memory. Saved components continue to use IndexedDB independently.
+
+## ADR 014 — Execute the CPU netlist
+
+The two-pass assembler, hex loader, disassembler and instruction decoder share one opcode table in `src/cpu/isa.ts`. Programs are validated before replacing the current session. Each Machine owns an immutable copy of the loaded words and a resolver that binds the program ROM evaluator locally. Other simulations retain their own ROM contents.
+
+CPU8 connects registered components for fetch, decode, execution, memory and writeback. A T flip-flop selects the phase. The ALU uses the existing ADD8 hierarchy, including carry-in for subtraction. Register and RAM banks expose stored words to separate combinational read ports. The M5 engine performs simultaneous edge updates. Machine drives clock and reset and reads the resulting snapshots. Both published and built-in processors run through the same port contract.
+
+DebugSession handles breakpoints, the bounded run loop and stepping. React schedules execution and renders controls. The inspector uses the existing hierarchy viewer and the live machine resolver. See [CPU reference](cpu.md) for instruction encoding, timing and session limitations.

@@ -1,6 +1,6 @@
 import { ComponentRegistry, type Resolver } from '../engine/registry'
 import { portsOf, type Signals } from '../engine/model'
-import {expand,terminals} from '../editor/expand'
+import { expand, terminals } from '../editor/expand'
 
 import { registerExamples } from './references'
 import { signals, type Challenge, type Suite } from './bench'
@@ -219,10 +219,10 @@ export function course(registry: ComponentRegistry) {
   return { challenges, resolver }
 }
 
-export function starter(c:Challenge,r:Resolver){
- return terminals(r.resolve(c.reference).definition,c.title,r)
+export function starter(c: Challenge, r: Resolver) {
+  return terminals(r.resolve(c.reference).definition, c.title, r)
 }
-export function example(c:Challenge,r:Resolver){
- if(!c.solution)throw new Error('No worked example.')
- return expand(r.resolve(c.solution).definition,r,c.title)
+export function example(c: Challenge, r: Resolver) {
+  if (!c.solution) throw new Error('No worked example.')
+  return expand(r.resolve(c.solution).definition, r, c.title)
 }

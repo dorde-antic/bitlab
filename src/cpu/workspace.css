@@ -1,0 +1,160 @@
+.cpu {
+  font-size: 14px;
+}
+.cpu h1 {
+  font-size: 21px;
+  margin: 0 auto 0 0;
+}
+.cpu h2 {
+  font-size: 15px;
+  margin: 6px auto 10px 0;
+}
+.cpu-head,
+.cpu-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cpu :is(.cpu-head, .cpu-controls, .cpu-grid) :is(button, select) {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font: inherit;
+  color: inherit;
+  padding: 7px 10px;
+  max-width: 100%;
+}
+.cpu button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.cpu button.primary:not(:disabled) {
+  background: var(--green);
+  color: white;
+}
+.cpu-controls {
+  margin: 12px 0;
+}
+.cpu-controls span {
+  font: 12px var(--mono);
+  color: var(--green);
+  margin-left: auto;
+}
+.cpu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.cpu-grid > section {
+  min-width: 0;
+  padding: 16px;
+  border-right: 1px solid var(--line);
+}
+.cpu textarea,
+.cpu .listing {
+  width: 100%;
+  height: 310px;
+  overflow: auto;
+  position: relative;
+  background: #f8f9f4;
+  border: 1px solid var(--line);
+  margin: 10px 0;
+  font: 13px/1.65 var(--mono);
+}
+.cpu textarea {
+  resize: vertical;
+  padding: 10px;
+  color: inherit;
+}
+.cpu .listing button {
+  display: grid;
+  grid-template-columns: 47px 48px 1fr;
+  width: 100%;
+  text-align: left;
+  padding: 6px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.cpu .listing button[aria-current],
+.cpu .listing button:hover {
+  background: #dcecdc;
+}
+.cpu .listing button[aria-pressed='true'] span:first-child,
+.cpu [role='alert'] {
+  color: #a34219;
+}
+.cpu-values,
+.opcodes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 10px 0 20px;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.cpu-values div,
+.opcodes code {
+  display: grid;
+  padding: 8px 5px;
+  background: var(--paper);
+  text-align: center;
+  gap: 6px;
+  font: 14px var(--mono);
+}
+.cpu-values small {
+  color: var(--muted);
+}
+.cpu-values output[data-set='true'] {
+  background: #dcecdc;
+  font-weight: bold;
+}
+.cpu p {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.cpu details {
+  margin-top: 14px;
+}
+.cpu summary {
+  cursor: pointer;
+  color: var(--green);
+}
+.cpu-inspect {
+  max-height: 58vh;
+  overflow: auto;
+  margin: 12px 0;
+}
+.cpu-inspect .signals {
+  flex-wrap: wrap;
+}
+@media (max-width: 950px) {
+  .cpu-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cpu-grid > section:last-child {
+    grid-column: 1/-1;
+  }
+  .opcodes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 630px) {
+  .cpu-grid {
+    grid-template-columns: 1fr;
+  }
+  .cpu .listing,
+  .cpu textarea {
+    height: 208px;
+  }
+  .cpu-controls span {
+    margin: 0;
+  }
+  .cpu-grid > section {
+    border-bottom: 1px solid var(--line);
+  }
+}

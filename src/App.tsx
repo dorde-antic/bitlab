@@ -62,23 +62,14 @@ export function App() {
             catalog={catalog}
             saveLibrary={saveLibrary}
             libraryOpen={page === 'Component Library'}
+            cpuOpen={page === 'CPU Workspace'}
             goToBuilder={() => setPage('Circuit Builder')}
             store={circuits}
             active={editing}
             challengesOpen={page === 'Challenges'}
           />
         )}
-        {!ready || page === 'Component Library' ? null : page === 'Learn' ? (
-          <Learn registry={catalog.registry} store={store} />
-        ) : editing ? null : (
-          <>
-            <h1>{page}</h1>
-            <p>This module is planned for a future release.</p>
-            <button className="back" onClick={() => setPage('Learn')}>
-              ← Back to Learn
-            </button>
-          </>
-        )}
+        {ready && page === 'Learn' && <Learn registry={catalog.registry} store={store} />}
       </main>
     </>
   )
