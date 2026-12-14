@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "benchmark": "vitest run tests/performance.test.ts --mode benchmark --disableConsoleIntercept"
   },
   "dependencies": {
     "react": "19.3.1",

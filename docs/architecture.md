@@ -96,3 +96,22 @@ The two-pass assembler, hex loader, disassembler and instruction decoder share o
 CPU8 connects registered components for fetch, decode, execution, memory and writeback. A T flip-flop selects the phase. The ALU uses the existing ADD8 hierarchy, including carry-in for subtraction. Register and RAM banks expose stored words to separate combinational read ports. The M5 engine performs simultaneous edge updates. Machine drives clock and reset and reads the resulting snapshots. Both published and built-in processors run through the same port contract.
 
 DebugSession handles breakpoints, the bounded run loop and stepping. React schedules execution and renders controls. The inspector uses the existing hierarchy viewer and the live machine resolver. See [CPU reference](cpu.md) for instruction encoding, timing and session limitations.
+
+## ADR 015 — Keep individual steps synchronous and isolate batch grading
+
+The editor reuses scene geometry when only switches, selection or camera change. A node index replaces a linear scan for each pin and wire. A focused wire reveals its destination so branches can be distinguished at high zoom.
+
+Run `npm run benchmark` for headless profiling. On Node 22.23.3 (macOS arm64), a 500-part chain (switch, 498 inverters, probe) gave the following baseline in milliseconds after five warmups and 40 measured runs per operation.
+
+| Operation                      | Median |  p95 |
+| ------------------------------ | -----: | ---: |
+| Scene geometry                 |   0.70 | 0.87 |
+| Simulation initialization      |   1.36 | 2.09 |
+| End-to-end input propagation   |   0.41 | 0.56 |
+| Reference CPU jump instruction |   0.77 | 1.04 |
+
+One synchronous C09 grade (1,024 vectors) took 153 ms. These measurements exclude browser rendering, worker startup and message transfer. They guide scheduling decisions. Tests assert correctness without timing thresholds.
+
+Each testbench run sends a structured clone of the drawing, local revisions and challenge ID or vector text to a dedicated module worker. The worker reconstructs a private registry and uses the same grading functions. A change to topology, challenge, revisions or vectors cancels the job. Cancellation and unmount terminate the worker and discard late messages. Only completed guided runs update attempts. If workers cannot start, the same job runs synchronously and may briefly block interaction. Canvas updates and CPU stepping retain local state and synchronous APIs.
+
+The nonvisual journey test builds a half adder from gates, round-trips the drawing, grades a full adder, substitutes saved revisions through ADD4, ADD8, ALU8 and CPU8, reloads the dependency bundle and runs the sum program. Browser storage, keyboard interaction, mobile layouts and real worker loading require separate manual acceptance.

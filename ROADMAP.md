@@ -170,11 +170,13 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 
 ### M8 — Public release and polish
 - [ ] Responsive UI, keyboard accessibility and accessible signal labels
-- [ ] Performance profiling and large-circuit benchmarks
-- [ ] Move simulation into a Web Worker if needed
-- [ ] Add onboarding, documentation, examples and troubleshooting
-- [ ] Add end-to-end tests for build/save/reuse and CPU execution
+- [x] Performance profiling and large-circuit benchmarks
+- [x] Move simulation into a Web Worker if needed
+- [x] Add onboarding, documentation, examples and troubleshooting
+- [x] Add end-to-end tests for build/save/reuse and CPU execution
 - [ ] Publish tagged release and changelog
+
+**Status:** Onboarding, keyboard and signal-label improvements, profiling, background batch simulation and nonvisual workflow tests implemented. Responsive layout, keyboard access and independent completion of the learning path await user acceptance. Changelog drafted. No release published.
 
 **Exit criteria:** a new user can complete the basic learning path without developer assistance.
 

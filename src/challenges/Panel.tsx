@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { binary } from '../components/buses'
 import type { Drawing } from '../editor/document'
 import { portsOf, type Signals } from '../engine/model'
 import type { ComponentRegistry } from '../engine/registry'
-import { asComponent, grade, parseBench, runBench, type Report } from './bench'
+import type { Report } from './bench'
+import type { Library } from '../library/catalog'
+import { dispatch } from './dispatch'
 import { course, example, starter } from './course'
 import { record, unlocked, type ChallengeStore, type Progress } from './progress'
 import './challenges.css'
@@ -59,13 +61,14 @@ export function Results({ report }: { report: Report }) {
 }
 interface Props {
   doc: Drawing
+  entries: Library['entries']
   registry: ComponentRegistry
   store: ChallengeStore
   replace: (d: Drawing) => void
   publish: () => void
 }
 type Result = { doc: Drawing; report?: Report; error?: string }
-export function Panel({ doc, registry, store, replace, publish }: Props) {
+export function Panel({ doc, entries, registry, store, replace, publish }: Props) {
   const { challenges, resolver } = useMemo(() => course(registry), [registry])
   const [progress, setProgress] = useState(() => store.load())
   const [warning, warn] = useState(false)
@@ -95,18 +98,28 @@ export function Panel({ doc, registry, store, replace, publish }: Props) {
     setResult(undefined)
     note('')
   }
+  const [busy, setBusy] = useState(false)
+  const cancel = useRef<() => void>(() => {})
+  useLayoutEffect(() => {
+    setBusy(false)
+    return () => cancel.current()
+  }, [doc.nodes, doc.nets, id, text, entries])
   function run() {
-    let success = false
-    try {
-      const report = c
-        ? grade(c, doc, resolver)
-        : runBench(doc, registry, parseBench(text, asComponent(doc)))
-      success = report.passed === report.total
-      setResult({ doc, report })
-    } catch (e) {
-      setResult({ doc, error: e instanceof Error ? e.message : String(e) })
-    }
-    if (c) persist(record(progress, c, success))
+    cancel.current()
+    setResult(undefined)
+    setBusy(true)
+    cancel.current = dispatch({ doc, entries, id, text }, (outcome) => {
+      setBusy(false)
+      setResult({ doc, ...outcome })
+      if (c)
+        persist(
+          record(
+            progress,
+            c,
+            'report' in outcome && outcome.report.passed === outcome.report.total,
+          ),
+        )
+    })
   }
   const completed = challenges.filter((item) => progress.completed.includes(item.id)).length
   const target = c && resolver.resolve(c.reference).definition
@@ -148,9 +161,23 @@ export function Panel({ doc, registry, store, replace, publish }: Props) {
             Load starter
           </button>
         )}
-        <button className="run-tests" onClick={run}>
-          Run tests{count ? ' · ' + count : ''}
-        </button>
+        {busy ? (
+          <>
+            <span role="status">Running tests…</span>
+            <button
+              onClick={() => {
+                cancel.current()
+                setBusy(false)
+              }}
+            >
+              Cancel tests
+            </button>
+          </>
+        ) : (
+          <button className="run-tests" onClick={run}>
+            Run tests{count ? ' · ' + count : ''}
+          </button>
+        )}
         {pass && <button onClick={publish}>Save passing component</button>}
         {pass && next && <button onClick={() => select(next.id)}>Next · {next.title}</button>}
       </div>

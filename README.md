@@ -9,10 +9,24 @@ BitLab is an open-source digital logic lab. It opens in **Circuit Builder**. **L
 
 Progress is local to this browser. Use **Learning path → Reset progress** and confirm to clear completed lessons, attempts, last location and word size. No account is needed.
 
+## First experiment
+
+Open **Quick start** beside the module navigation. Leave the half adder on the canvas and open **Challenges → Custom testbench**. Paste these rows and select **Run tests**. Each row gives A and B followed by Sum and Carry.
+
+```text
+0 0 -> 0 0
+0 1 -> 1 0
+1 0 -> 1 0
+1 1 -> 0 1
+```
+
+Expect 4/4. Change the final digit to zero and run again. Row four should flag Carry. Restore the digit, then save the circuit and publish it locally to reuse it below.
+
 ## Circuit Builder
 
 Start with the half adder, choose **Open → Full adder**, or select **New**. To try the full adder, turn on A and B. Sum should read 0 and Carry should read 1. Turn on Carry in and both outputs should read 1.
 
+- Tab to the canvas and use arrow keys to pan. Tab to a branch and press Enter or Space to select it. Press Delete to disconnect it and undo to restore it. Activate two compatible port buttons to connect them.
 - Drag parts from the palette or click to place them. Drag the grid to pan, scroll to zoom, or use **Fit**. On a phone, scroll the palette horizontally and zoom in to reach individual ports.
 - Click an output and an input in either order. Repeat from the same output to branch. Click a wire near its destination and select **Disconnect** to remove that branch. A dot marks a junction. Crossing wires alone do not connect.
 - Select a part to rename, move, duplicate or delete it. Press Enter on a focused part to select it. Arrow keys move it, Shift increases the step, and Escape cancels selection or wiring. Use Ctrl or ⌘ with D to duplicate, Z to undo and Shift+Z to redo.
@@ -53,6 +67,15 @@ Select **CPU Workspace** and run the preloaded sum program. At HALT, R0, R3 and 
 
 See the [CPU reference](docs/cpu.md) for the instruction set, sample machine code and custom processor interface. Programs stay in memory until reload.
 
+## Troubleshooting
+
+- **Missing signals** — Connect every input, including unused gate inputs. Match widths before wiring. A probe reads a signal and cannot drive another input.
+- **Missing saved parts** — Check the browser profile and origin, including the port. Import the original component bundle before opening the drawing. Export files before clearing browser data.
+- **Tests taking too long** — Cancel the run and try fewer custom vectors. Editing the wiring cancels a running check. If the browser blocks workers, grading runs synchronously.
+- **CPU will not run** — Assemble and load edited source first. Check the indicated line for a bad label or operand. Clear breakpoints and reset before rerunning a halted program.
+
+See the [unreleased changes](CHANGELOG.md). User acceptance and publication are pending.
+
 ## Local development
 
 Use Node.js 22.13+ on the 22.x line and npm. Run `npm ci`, then `npm run dev` and open the URL Vite prints.
@@ -64,6 +87,7 @@ Use Node.js 22.13+ on the 22.x line and npm. Run `npm ci`, then `npm run dev` an
 | `npm run format:check` | Check formatting                                                      |
 | `npm run typecheck`    | Check the headless core without browser types, then the whole project |
 | `npm test`             | Run Vitest once                                                       |
+| `npm run benchmark`    | Profile a 500-part circuit, CPU execution and batch grading           |
 | `npm run build`        | Produce the static application in `dist/`                             |
 | `npm run preview`      | Serve the production build locally                                    |
 

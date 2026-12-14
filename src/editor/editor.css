@@ -158,7 +158,7 @@ main.editor-main {
 .board {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  overflow: clip;
   touch-action: none;
   background: radial-gradient(circle, #c8d3c7 1px, transparent 1.15px) #f7f8f3;
   cursor: grab;
@@ -574,5 +574,23 @@ main.editor-main {
 @media (max-width: 850px) {
   .builder:has(.waves) .workbench {
     height: auto;
+  }
+}
+
+.board:focus-visible {
+  outline-offset: -4px;
+}
+.wires g:focus-visible path:nth-of-type(2) {
+  stroke: #975e0c;
+  stroke-width: 5;
+}
+.part:focus-visible,
+.part:focus-within {
+  z-index: 2;
+}
+@media (pointer: coarse) {
+  .builder :is(.filebar, .tools, .zoom, .parts) button {
+    min-height: 40px;
+    min-width: 40px;
   }
 }

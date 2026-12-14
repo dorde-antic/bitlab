@@ -57,7 +57,7 @@ nav button,
   max-width: 1280px;
   margin: auto;
   padding: 0 4%;
-  gap: 6%;
+  gap: clamp(12px, 3vw, 40px);
 }
 .brand {
   font-size: 23px;
@@ -395,12 +395,12 @@ tr.active:hover {
 }
 @media (max-width: 980px) {
   .bar {
-    flex-direction: column;
-    align-items: start;
+    flex-flow: row wrap;
     padding-top: 15px;
     gap: 6px;
   }
   nav {
+    order: 1;
     width: 100%;
     overflow: auto;
     gap: 25px;
@@ -636,4 +636,61 @@ thead th {
   .signals {
     padding: 12px;
   }
+}
+
+.skip {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 10px;
+  background: var(--paper);
+  color: var(--green);
+  z-index: 20;
+}
+.skip:not(:focus) {
+  transform: translateY(-160%);
+}
+:is(button, summary, select, input, textarea, [tabindex='0'], a):focus-visible {
+  outline: 3px solid #975e0c;
+  outline-offset: 2px;
+}
+
+.bar nav {
+  min-width: 0;
+  overflow-x: auto;
+}
+.bar nav button:focus-visible {
+  outline-offset: -4px;
+}
+.guide-toggle {
+  flex: none;
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--green);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 9px 12px;
+}
+#quick-start {
+  max-width: 1280px;
+  margin: auto;
+  padding: 12px 4% 16px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+#quick-start ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 16px 32px;
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+#quick-start li::marker,
+#quick-start strong {
+  color: var(--green);
+  font-weight: 650;
+}
+#quick-start p {
+  color: var(--muted);
 }

@@ -373,6 +373,7 @@ export function Builder({
         </div>
         {challengesOpen && (
           <Panel
+            entries={catalog.entries}
             doc={doc}
             registry={registry}
             store={checks}

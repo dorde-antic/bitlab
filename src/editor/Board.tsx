@@ -1,5 +1,5 @@
 import { binary, word } from '../components/buses'
-import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import { useMemo, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { isGate } from '../components/gates'
 import { SymbolIcon } from '../learn/Diagram'
 import type { Connection, SimulationState } from '../engine/model'
@@ -51,9 +51,12 @@ export function Board({
   const drag = useRef<Drag | null>(null)
   const [preview, setPreview] = useState<{ id: string; point: Point } | null>(null)
   const [cursor, setCursor] = useState<Point | null>(null)
-  const { blocks, wires, at } = scene(
-    preview ? move(doc, preview.id, preview.point) : doc,
-    registry,
+  const nodes = useMemo(() => new Map(doc.nodes.map((n) => [n.id, n])), [doc.nodes])
+  const describe = (p: Connection) =>
+    (nodes.get(owner(p))?.label ?? owner(p)) + (p.instanceId === null ? '' : '.' + p.portId)
+  const { blocks, wires, at } = useMemo(
+    () => scene(preview ? move(doc, preview.id, preview.point) : doc, registry),
+    [doc.nodes, doc.positions, doc.nets, preview, registry],
   )
   const center = () => ({ x: board.current!.clientWidth / 2, y: board.current!.clientHeight / 2 })
   const point = (e: { clientX: number; clientY: number }) => {
@@ -118,7 +121,7 @@ export function Board({
     setPreview(null)
   }
   const value = (p: Connection) => {
-    const node = doc.nodes.find((n) => n.id === owner(p))
+    const node = nodes.get(owner(p))
     if (node?.part === 'switch') return binary(word(doc.switches[node.id]!, node.width ?? 1))
     if (node?.part === 'one') return '1'
     if (node?.part === 'zero') return '0'
@@ -128,11 +131,42 @@ export function Board({
   const active = pending && doc.positions[owner(pending)] ? at(pending) : undefined
   return (
     <div className="board-wrap">
+      <span hidden id="canvas-help">
+        Arrow keys pan the canvas. Tab to a part or wire and press Enter to select it. Activate two
+        ports to connect. Escape cancels.
+      </span>
       <div
         className="board"
         ref={board}
         role="region"
         aria-label="Circuit canvas"
+        aria-describedby="canvas-help"
+        onFocus={(e) => {
+          if (e.target === e.currentTarget || !e.target.matches(':focus-visible')) return
+          const box = e.currentTarget.getBoundingClientRect()
+          const target = e.target.getBoundingClientRect()
+          if (
+            target.left < box.left + 6 ||
+            target.right > box.right - 6 ||
+            target.top < box.top + 6 ||
+            target.bottom > box.bottom - 48
+          )
+            setCamera((c) => ({
+              ...c,
+              x: c.x + box.left + box.width / 2 - target.left - target.width / 2,
+              y: c.y + box.top + box.height / 2 - target.top - target.height / 2,
+            }))
+        }}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget || !e.key.startsWith('Arrow')) return
+          e.preventDefault()
+          e.stopPropagation()
+          setCamera({
+            ...camera,
+            x: camera.x + (e.key === 'ArrowLeft' ? 60 : e.key === 'ArrowRight' ? -60 : 0),
+            y: camera.y + (e.key === 'ArrowUp' ? 60 : e.key === 'ArrowDown' ? -60 : 0),
+          })
+        }}
         tabIndex={0}
         style={{
           backgroundSize: 20 * camera.scale + 'px ' + 20 * camera.scale + 'px',
@@ -158,19 +192,45 @@ export function Board({
         >
           <svg className="wires" width="1" height="1" overflow="visible">
             {wires.map(({ sink, driver, path, junction }) => {
+              const bits = value(driver)
+              const label =
+                'Wire from ' +
+                describe(driver) +
+                ' to ' +
+                describe(sink) +
+                ', ' +
+                (bits ?? 'unresolved')
               const chosen =
                 selected && typeof selected !== 'string' && pinKey(selected) === pinKey(sink)
               return (
                 <g
                   key={pinKey(sink)}
                   data-wire=""
+                  role="button"
+                  tabIndex={0}
+                  aria-label={label}
+                  aria-pressed={!!chosen}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      select(sink)
+                    }
+                  }}
                   className={chosen ? 'chosen' : ''}
-                  data-value={value(driver)?.includes('1') ? '1' : '0'}
-                  onPointerDown={() => select(sink)}
+                  data-value={bits?.includes('1') ? '1' : '0'}
+                  onFocus={(e) => {
+                    e.stopPropagation()
+                    if (!e.currentTarget.matches(':focus-visible')) return
+                    const end = at(sink)
+                    const x = camera.x + end.x * camera.scale
+                    const y = camera.y + end.y * camera.scale
+                    const mid = center()
+                    if (x < 24 || x > 2 * mid.x - 24 || y < 24 || y > 2 * mid.y - 48)
+                      setCamera({ ...camera, x: camera.x + mid.x - x, y: camera.y + mid.y - y })
+                  }}
+                  onClick={() => select(sink)}
                 >
-                  <title>
-                    {owner(driver)} → {owner(sink)} · Select to disconnect
-                  </title>
+                  <title>{label} · Select to disconnect</title>
                   <path d={path} stroke="transparent" strokeWidth="15" pointerEvents="stroke" />
                   <path d={path} stroke="currentColor" strokeWidth={chosen ? 4 : 2.5} />
                   {junction && (
@@ -205,7 +265,10 @@ export function Board({
                 role="group"
                 aria-label={node.label}
                 onKeyDown={(e) => {
-                  if (e.target === e.currentTarget && e.key === 'Enter') select(node.id)
+                  if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault()
+                    select(node.id)
+                  }
                 }}
               >
                 {definition ? (

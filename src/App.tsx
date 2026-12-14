@@ -1,3 +1,4 @@
+import { QuickStart } from './QuickStart'
 import { useState } from 'react'
 import { useLibrary } from './library/useLibrary'
 import { componentStore, circuits } from './storage/circuits'
@@ -19,9 +20,13 @@ export function App() {
   const [store] = useState(() => progressStore(() => window.localStorage))
 
   const [page, setPage] = useState<string>('Circuit Builder')
+  const [help, setHelp] = useState(false)
   const editing = page === 'Circuit Builder' || page === 'Challenges'
   return (
     <>
+      <a className="skip" href="#workspace">
+        Skip to workspace
+      </a>
       <header>
         <div className="bar">
           <div className="brand">
@@ -52,9 +57,20 @@ export function App() {
               </button>
             ))}
           </nav>
+          <button
+            className="guide-toggle"
+            aria-expanded={help}
+            aria-controls="quick-start"
+            onClick={() => setHelp(!help)}
+          >
+            {help ? 'Close guide' : 'Quick start'}
+          </button>
+        </div>
+        <div hidden={!help}>
+          <QuickStart />
         </div>
       </header>
-      <main className={editing ? 'editor-main' : ''}>
+      <main id="workspace" tabIndex={-1} className={editing ? 'editor-main' : ''}>
         {warning && <p role="alert">{warning}</p>}
         {!ready && <p>Loading library…</p>}
         {ready && (
