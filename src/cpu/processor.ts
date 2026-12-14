@@ -16,30 +16,34 @@ export function compatible(ports: readonly Port[]) {
     )
   )
 }
+export function compose(
+  r: ComponentRegistry,
+  partsRegistry: ComponentRegistry,
+  id: string,
+  name: string,
+  ports: Port[],
+  parts: Record<string, string>,
+  wiring: Record<string, string[]>,
+) {
+  const endpoint = (spec: string): Connection => {
+    const [part, port] = spec.split('.')
+    return port ? pin(part!, port) : io(part!)
+  }
+  const nets: Net[] = Object.entries(wiring).map(([source, targets]) => ({
+    id: source,
+    driver: endpoint(source),
+    sinks: targets.map(endpoint),
+  }))
+  const instances = Object.entries(parts).map(([label, type]) =>
+    partsRegistry.instantiate({ id: type, version: 1 }, label),
+  )
+  r.register({ id, name, version: 1, kind: 'composite', ports, circuit: { instances, nets } })
+}
 export function registerProcessor(r: ComponentRegistry) {
   registerParts(r)
-  function compose(
-    id: string,
-    name: string,
-    ports: Port[],
-    parts: Record<string, string>,
-    wiring: Record<string, string[]>,
-  ) {
-    const endpoint = (spec: string): Connection => {
-      const [part, port] = spec.split('.')
-      return port ? pin(part!, port) : io(part!)
-    }
-    const nets: Net[] = Object.entries(wiring).map(([source, targets]) => ({
-      id: source,
-      driver: endpoint(source),
-      sinks: targets.map(endpoint),
-    }))
-    const instances = Object.entries(parts).map(([label, type]) =>
-      r.instantiate({ id: type, version: 1 }, label),
-    )
-    r.register({ id, name, version: 1, kind: 'composite', ports, circuit: { instances, nets } })
-  }
   compose(
+    r,
+    r,
     'ALU8',
     '8-bit ALU',
     contract({ A: 8, B: 8, OP: 4 }, { Y: 8, Z: 1, C: 1 }),
@@ -59,6 +63,8 @@ export function registerProcessor(r: ComponentRegistry) {
   )
   const clock = ['phase', 'pc', 'ir', 'flags', 'rf', 'ram']
   compose(
+    r,
+    r,
     cpuRef.id,
     'BitLab 8-bit CPU',
     cpuPorts,

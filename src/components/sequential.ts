@@ -149,4 +149,39 @@ export function registerSequential(registry: ComponentRegistry) {
       ...['CLK', 'RESET'].map((k) => net(k, io(k), pin('state', k))),
     ],
   )
+  const halves = ['low', 'high']
+  registry.register({
+    kind: 'composite',
+    version: 1,
+    id: 'REG8',
+    name: '8-bit register',
+    ports: ports(['BUS', 'LOAD', 'CLK', 'RESET'], ['Q']).map((q) => ({
+      ...q,
+      width: q.id === 'BUS' || q.id === 'Q' ? 8 : 1,
+    })),
+    circuit: {
+      instances: [
+        part('SPLIT8', 'split'),
+        part('JOIN8', 'join'),
+        ...halves.flatMap((h) => [
+          part('JOIN4', h + 'In'),
+          part('REG4', h),
+          part('SPLIT4', h + 'Out'),
+        ]),
+      ],
+      nets: [
+        net('bus', io('BUS'), pin('split', 'BUS')),
+        net('out', pin('join', 'BUS'), io('Q')),
+        ...['LOAD', 'CLK', 'RESET'].map((k) => net(k, io(k), ...halves.map((h) => pin(h, k)))),
+        ...halves.flatMap((h, j) => [
+          net(h + 'in', pin(h + 'In', 'BUS'), pin(h, 'BUS')),
+          net(h + 'out', pin(h, 'Q'), pin(h + 'Out', 'BUS')),
+          ...lanes.flatMap((i) => [
+            net(h + 'a' + i, pin('split', 'B' + (4 * j + i)), pin(h + 'In', 'B' + i)),
+            net(h + 'q' + i, pin(h + 'Out', 'B' + i), pin('join', 'B' + (4 * j + i))),
+          ]),
+        ]),
+      ],
+    },
+  })
 }

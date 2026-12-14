@@ -19,7 +19,7 @@ export function evaluateJob({ doc, entries, id, text }: Job): Outcome {
     const { challenges, resolver } = course(registry)
     const challenge = challenges.find((c) => c.id === id)
     if (!challenge) throw Error('Unknown challenge.')
-    return { report: grade(challenge, doc, resolver) }
+    return { report: grade(challenge, doc, resolver, text) }
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) }
   }

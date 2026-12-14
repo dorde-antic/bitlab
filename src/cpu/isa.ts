@@ -63,7 +63,8 @@ export interface Line {
   value: number
   text: string
 }
-export function assemble(source: string, raw = false): Line[] {
+export function assemble(source: string, raw = false, origin = 0): Line[] {
+  check(Number.isInteger(origin) && origin >= 0 && origin < 256, 'signal', 'Invalid ROM origin.')
   const labels = new Map<string, number>()
   const lines: { line: number; text: string }[] = []
   function fail(line: number, reason: string): never {
@@ -78,14 +79,14 @@ export function assemble(source: string, raw = false): Line[] {
       if (label) {
         const id = label[1]!
         if (labels.has(id)) fail(line, 'Duplicate label ' + id)
-        if (lines.length >= 256) fail(line, 'Label outside ROM.')
-        labels.set(id, lines.length)
+        if (origin + lines.length >= 256) fail(line, 'Label outside ROM.')
+        labels.set(id, origin + lines.length)
         text = text.slice(label[0].length).trim()
       }
     }
     if (!text) return
     for (const item of raw ? text.split(/\s+/) : [text]) {
-      if (lines.length >= 256) fail(line, 'ROM holds 256 instructions.')
+      if (origin + lines.length >= 256) fail(line, 'ROM holds 256 instructions.')
       lines.push({ line, text: item })
     }
   })

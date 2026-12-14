@@ -115,3 +115,13 @@ One synchronous C09 grade (1,024 vectors) took 153 ms. These measurements exclud
 Each testbench run sends a structured clone of the drawing, local revisions and challenge ID or vector text to a dedicated module worker. The worker reconstructs a private registry and uses the same grading functions. A change to topology, challenge, revisions or vectors cancels the job. Cancellation and unmount terminate the worker and discard late messages. Only completed guided runs update attempts. If workers cannot start, the same job runs synchronously and may briefly block interaction. Canvas updates and CPU stepping retain local state and synchronous APIs.
 
 The nonvisual journey test builds a half adder from gates, round-trips the drawing, grades a full adder, substitutes saved revisions through ADD4, ADD8, ALU8 and CPU8, reloads the dependency bundle and runs the sum program. Browser storage, keyboard interaction, mobile layouts and real worker loading require separate manual acceptance.
+
+## ADR 016 — Grade processor circuits and assembly on the submitted netlist
+
+The processor track starts independently at C14. Worked circuits use the same netlist composition helper as the reference CPU. The 8-bit register previously used by the C11 solution is now also available in the palette. The ungated decoder uses the existing instruction evaluator with EXEC high. The exercise assembles the execute gating from ordinary gates.
+
+Timed suites can bind an immutable program image to ROM256 for both reference and submitted circuits via the same scoped resolver as Machine. The interactive canvas keeps its original ROM. C18 compares all ten boundary outputs at both clock levels through reset, execution and restart. This is a sampled integration test.
+
+Assembly suites define starter text, example source, budgets and cases. Each case constructs a fresh Machine around the submitted CPU. A short LDI prefix supplies the input registers. Assembly at the prefix offset relocates labels while preserving source line numbers and absolute numeric addresses. Execution stays inside the submitted code and must reach a real HALT. A required loop must execute a branch to a lower address inside the program. The grader checks final registers and RAM through the debugger interface, which reads the first RAM16 in the hierarchy. It accepts different instruction sequences with equivalent observed behavior. These tests do not prove correctness for all inputs.
+
+Programs share the existing local v1 text store using assembly keys distinct from JSON terminal signatures. The worker receives source text with the drawing. Editing source cancels outstanding grading. Program saves are explicit and independent of drawing saves.

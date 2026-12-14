@@ -14,8 +14,9 @@ it.each(challenges)(
   '$id validates the expanded example and rejects the unfinished starter',
   (c) => {
     const doc = example(c, resolver)
-    expect(() => grade(c, starter(c, resolver), resolver)).toThrow(/driver/)
-    const report = grade(c, doc, resolver)
+    const source = c.suite.kind === 'assembly' ? c.suite.solution : undefined
+    expect(() => grade(c, starter(c, resolver), resolver, source)).toThrow(/driver/)
+    const report = grade(c, doc, resolver, source)
     expect(report.total).toBeGreaterThan(1)
     expect(report.passed).toBe(report.total)
     expect(report.failures).toEqual([])

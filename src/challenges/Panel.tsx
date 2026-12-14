@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { decode } from '../cpu/isa'
 import { binary } from '../components/buses'
 import type { Drawing } from '../editor/document'
 import { portsOf, type Signals } from '../engine/model'
@@ -75,6 +76,7 @@ export function Panel({ doc, entries, registry, store, replace, publish }: Props
   const [id, choose] = useState(challenges[0]!.id)
   const [result, setResult] = useState<Result>()
   const [drafts, edit] = useState<Record<string, string>>({})
+  const [busy, setBusy] = useState(false)
   const [saved, note] = useState('')
   const c = challenges.find((item) => item.id === id)
   // Only the netlist affects grading. Moving parts or changing live switches is harmless.
@@ -85,8 +87,38 @@ export function Panel({ doc, entries, registry, store, replace, publish }: Props
   const pass = report && report.passed === report.total
   const next = challenges.find((item) => item.prerequisite === id)
   const terminals = doc.nodes.filter((n) => n.part === 'probe' || n.part === 'switch')
-  const signature = JSON.stringify(terminals.map((n) => [n.part, n.label, n.width ?? 1]))
-  const text = drafts[signature] ?? progress.benches[signature] ?? ''
+  const assembly = c?.suite.kind === 'assembly' ? c.suite : undefined
+  const signature = assembly
+    ? 'assembly:' + id
+    : JSON.stringify(terminals.map((n) => [n.part, n.label, n.width ?? 1]))
+  const text = drafts[signature] ?? progress.benches[signature] ?? assembly?.starter ?? ''
+  const editor = (
+    <>
+      <textarea
+        aria-label={assembly ? 'Assembly program' : 'Test vectors'}
+        spellCheck={false}
+        rows={assembly ? 7 : 4}
+        maxLength={100000}
+        placeholder={assembly ? 'Enter assembly' : '0 0 -> 0 0\n1 1 -> 0 1'}
+        value={text}
+        onChange={(e) => {
+          edit({ ...drafts, [signature]: e.target.value })
+          setResult(undefined)
+          note('')
+        }}
+      />
+      <button
+        disabled={busy}
+        onClick={() => {
+          if (persist({ ...progress, benches: { ...progress.benches, [signature]: text } }))
+            note(signature)
+        }}
+      >
+        {assembly ? 'Save program' : 'Save vectors for these ports'}
+      </button>
+      {signature === saved && ' Saved'}
+    </>
+  )
   function persist(p: Progress) {
     setProgress(p)
     const ok = store.save(p)
@@ -98,7 +130,6 @@ export function Panel({ doc, entries, registry, store, replace, publish }: Props
     setResult(undefined)
     note('')
   }
-  const [busy, setBusy] = useState(false)
   const cancel = useRef<() => void>(() => {})
   useLayoutEffect(() => {
     setBusy(false)
@@ -155,10 +186,10 @@ export function Panel({ doc, entries, registry, store, replace, publish }: Props
           <button
             onClick={() => {
               setResult(undefined)
-              replace(starter(c, resolver))
+              replace(assembly ? example(c, resolver) : starter(c, resolver))
             }}
           >
-            Load starter
+            {assembly ? 'Load example CPU' : 'Load starter'}
           </button>
         )}
         {busy ? (
@@ -187,11 +218,13 @@ export function Panel({ doc, entries, registry, store, replace, publish }: Props
             {c.goal}{' '}
             <small>
               {progress.attempts[id] ?? 0} attempts ·{' '}
-              {c.suite.kind === 'exhaustive'
-                ? 'All input combinations'
-                : c.suite.kind === 'sequence'
-                  ? 'Ordered timing samples'
-                  : 'Selected boundary cases'}
+              {assembly
+                ? 'Assembly cases'
+                : c.suite.kind === 'exhaustive'
+                  ? 'All input combinations'
+                  : c.suite.kind === 'sequence'
+                    ? 'Ordered timing samples'
+                    : 'Selected boundary cases'}
             </small>
           </p>
           <p className="contract">
@@ -201,7 +234,41 @@ export function Panel({ doc, entries, registry, store, replace, publish }: Props
               </span>
             ))}
           </p>
+          {assembly && (
+            <>
+              <p>
+                Run on the current CPU or save your drawing before loading the example CPU. Each
+                case starts with two LDI instructions at addresses 0 and 1. Use labels for branches.
+                Reach an explicit HALT within {assembly.budget} instructions. LOOP means a backward
+                branch was taken.
+              </p>
+              {editor}
+              <details>
+                <summary>Test cases</summary>
+                {assembly.rows.map((row, i) => (
+                  <p key={i}>
+                    {Object.entries(row.initial)
+                      .map(([k, v]) => k + '=' + v)
+                      .join(' ')}{' '}
+                    →{' '}
+                    {Object.entries(row.expected)
+                      .map(([k, v]) => k + '=' + v)
+                      .join(' ')}
+                    {row.loop ? ' · LOOP' : ''}
+                  </p>
+                ))}
+              </details>
+            </>
+          )}
           <div className="guidance">
+            {c.suite.kind === 'sequence' && c.suite.image && (
+              <details>
+                <summary>Test ROM</summary>
+                <pre>
+                  {c.suite.image.map((value, i) => i + '  ' + decode(value).text).join('\n')}
+                </pre>
+              </details>
+            )}
             <details>
               <summary>Allowed parts</summary>
               {c.allowed
@@ -215,19 +282,26 @@ export function Panel({ doc, entries, registry, store, replace, publish }: Props
                 {hint}
               </details>
             ))}
-            {c.solution && (
+            {assembly ? (
               <details>
-                <summary>Worked solution</summary>Replaces the canvas with an editable example. Save
-                your work first or use Undo.{' '}
-                <button
-                  onClick={() => {
-                    setResult(undefined)
-                    replace(example(c, resolver))
-                  }}
-                >
-                  Load example
-                </button>
+                <summary>Worked solution</summary>
+                <pre>{assembly.solution}</pre>
               </details>
+            ) : (
+              c.solution && (
+                <details>
+                  <summary>Worked solution</summary>Replaces the canvas with an editable example.
+                  Save your work first or use Undo.{' '}
+                  <button
+                    onClick={() => {
+                      setResult(undefined)
+                      replace(example(c, resolver))
+                    }}
+                  >
+                    Load example
+                  </button>
+                </details>
+              )
             )}
           </div>
         </div>
@@ -248,27 +322,7 @@ export function Panel({ doc, entries, registry, store, replace, publish }: Props
               </span>
             ))}
           </p>
-          <textarea
-            aria-label="Test vectors"
-            rows={4}
-            maxLength={100000}
-            placeholder={'0 0 -> 0 0\n1 1 -> 0 1'}
-            value={text}
-            onChange={(e) => {
-              edit({ ...drafts, [signature]: e.target.value })
-              setResult(undefined)
-              note('')
-            }}
-          />
-          <button
-            onClick={() => {
-              if (persist({ ...progress, benches: { ...progress.benches, [signature]: text } }))
-                note(signature)
-            }}
-          >
-            Save vectors for these ports
-          </button>
-          {signature === saved && ' Saved'}
+          {editor}
         </>
       )}
       {warning && <p role="alert">Storage unavailable. Progress is in memory only.</p>}

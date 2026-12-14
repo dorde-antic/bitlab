@@ -150,7 +150,7 @@ The central principle is **Learn → Build → Simulate → Save → Reuse**. A 
 - [x] Support reference implementations and optional solutions
 - [x] Add custom testbench editor for free-form circuits
 
-**Status:** Implementation complete for C01–C13, pending user manual acceptance. C14–C20 are pending as guided exercises.
+**Status:** Implementation complete for C01–C20, pending user manual acceptance. The processor track covers circuit construction (C14–C18) and assembly programs on the submitted CPU (C19–C20).
 
 **Exit criteria:** users complete a full-adder challenge, save their solution and reuse it in a multi-bit adder challenge. Tests evaluate behavior rather than requiring a specific topology.
 

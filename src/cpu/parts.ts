@@ -73,43 +73,43 @@ export function registerParts(r: ComponentRegistry) {
   }
   bank('RF4', 'Register file', registers, 2)
   bank('RAM16', 'Data RAM', cells, 4)
-  logic(
-    'CONTROL',
-    'Instruction decoder',
-    { IR: 16, EXEC: 1, Z: 1, C: 1 },
-    {
-      RD: 2,
-      RS: 2,
-      IMM: 8,
-      ADDR: 4,
-      OP: 4,
-      SEL: 2,
-      WE: 1,
-      STORE: 1,
-      FLAGS: 1,
-      JUMP: 1,
-      ADV: 1,
-      HALT: 1,
-    },
-    (s) => {
-      const { op, rd, rs, imm } = decode(n(s, 'IR'))
-      const active = n(s, 'EXEC')
-      const branch = { always: true, zero: !!n(s, 'Z'), nonzero: !n(s, 'Z'), carry: !!n(s, 'C') }
-      return {
-        RD: word(rd, 2),
-        RS: word(rs, 2),
-        IMM: word(imm, 8),
-        ADDR: word(imm, 4),
-        OP: word(op.operation ?? 0, 4),
-        SEL: word(op.write ? { alu: 0, imm: 1, memory: 2, source: 3 }[op.write] : 0, 2),
-        WE: flag(active && op.write),
-        STORE: flag(active && op.store),
-        FLAGS: flag(active && op.operation !== undefined),
-        JUMP: flag(active && op.branch && branch[op.branch]),
-        ADV: flag(active && !op.halt),
-        HALT: flag(active && op.halt),
-      }
-    },
+  const controlOutputs = {
+    RD: 2,
+    RS: 2,
+    IMM: 8,
+    ADDR: 4,
+    OP: 4,
+    SEL: 2,
+    WE: 1,
+    STORE: 1,
+    FLAGS: 1,
+    JUMP: 1,
+    ADV: 1,
+    HALT: 1,
+  }
+  const control: Evaluator = (s) => {
+    const { op, rd, rs, imm } = decode(n(s, 'IR'))
+    const active = n(s, 'EXEC')
+    const branch = { always: true, zero: !!n(s, 'Z'), nonzero: !n(s, 'Z'), carry: !!n(s, 'C') }
+    return {
+      RD: word(rd, 2),
+      RS: word(rs, 2),
+      IMM: word(imm, 8),
+      ADDR: word(imm, 4),
+      OP: word(op.operation ?? 0, 4),
+      SEL: word(op.write ? { alu: 0, imm: 1, memory: 2, source: 3 }[op.write] : 0, 2),
+      WE: flag(active && op.write),
+      STORE: flag(active && op.store),
+      FLAGS: flag(active && op.operation !== undefined),
+      JUMP: flag(active && op.branch && branch[op.branch]),
+      ADV: flag(active && !op.halt),
+      HALT: flag(active && op.halt),
+    }
+  }
+
+  logic('CONTROL', 'Instruction decoder', { IR: 16, EXEC: 1, Z: 1, C: 1 }, controlOutputs, control)
+  logic('DECODE16', 'Ungated instruction decoder', { IR: 16, Z: 1, C: 1 }, controlOutputs, (s) =>
+    control({ ...s, EXEC: [1] }),
   )
   logic(
     'WRITEBACK',

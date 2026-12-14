@@ -1,9 +1,11 @@
+import { processorExamples } from './processorExamples'
+import { processorCourse } from './processorCourse'
 import { ComponentRegistry, type Resolver } from '../engine/registry'
 import { portsOf, type Signals } from '../engine/model'
 import { expand, terminals } from '../editor/expand'
 
 import { registerExamples } from './references'
-import { signals, type Challenge, type Suite } from './bench'
+import { signals, type Challenge, type Suite, type TimedSuite } from './bench'
 
 const ref = (id: string) => ({ id, version: 1 })
 const gates = ['AND', 'OR', 'NOT', 'NAND', 'NOR', 'XOR', 'XNOR', 'BUFFER', 'FIXED0', 'FIXED1']
@@ -13,6 +15,7 @@ const clocked = [...buses, 'DFF', 'TFF', 'JKFF', 'SRFF', 'D_LATCH', 'SR_LATCH']
 export function course(registry: ComponentRegistry) {
   const examples = new ComponentRegistry()
   registerExamples(examples, registry)
+  processorExamples(examples, registry)
   const privateIds = new Set(examples.list().map((d) => d.id))
   const resolver: Resolver = {
     resolve: (r) => (privateIds.has(r.id) ? examples : registry).resolve(r),
@@ -41,7 +44,7 @@ export function course(registry: ComponentRegistry) {
       ...(prerequisite ? { prerequisite } : {}),
     })
   }
-  function sequence(id: string, stimuli: number[][]): Suite {
+  function sequence(id: string, stimuli: number[][]): TimedSuite {
     const inputs = portsOf(resolver.resolve(ref(id)).definition, 'input')
     const clock = inputs.findIndex((p) => p.id === 'CLK')
     const rows: Signals[] = []
@@ -216,6 +219,7 @@ export function course(registry: ComponentRegistry) {
       [0, 1],
     ]),
   )
+  challenges.push(...processorCourse(resolver, buses, clocked, sequence))
   return { challenges, resolver }
 }
 

@@ -89,3 +89,11 @@
     width: 100%;
   }
 }
+.challenges pre {
+  font: 13px/1.5 var(--mono);
+  overflow-x: auto;
+  max-width: 100%;
+}
+.guidance details {
+  min-width: 0;
+}

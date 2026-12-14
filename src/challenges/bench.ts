@@ -1,3 +1,5 @@
+import { gradeAssembly, type AssemblySuite } from './assembly'
+import { withProgram } from '../cpu/machine'
 import { validateSignals } from '../engine/validation'
 import { binary, word } from '../components/buses'
 import {
@@ -27,7 +29,13 @@ export interface Report {
   passed: number
   failures: Failure[]
 }
-export type Suite = { kind: 'exhaustive' } | { kind: 'sequence' | 'vectors'; rows: Signals[] }
+export interface TimedSuite {
+  kind: 'sequence'
+  rows: Signals[]
+  image?: number[]
+}
+export type Suite =
+  AssemblySuite | TimedSuite | { kind: 'exhaustive' } | { kind: 'vectors'; rows: Signals[] }
 export interface Challenge {
   id: string
   title: string
@@ -87,10 +95,14 @@ function evaluate(registry: Resolver, part: ComponentDefinition) {
     return session.state.outputs
   }
 }
+function testResolver(suite: Suite, registry: Resolver) {
+  return suite.kind === 'sequence' && suite.image ? withProgram(registry, suite.image) : registry
+}
 export function vectors(c: Challenge, registry: Resolver): Vector[] {
   const ref = registry.resolve(c.reference).definition
+  check(c.suite.kind !== 'assembly', 'signal', 'Assembly requires a program.')
   const rows = c.suite.kind === 'exhaustive' ? exhaustive(portsOf(ref, 'input')) : c.suite.rows
-  const result = evaluate(registry, ref)
+  const result = evaluate(testResolver(c.suite, registry), ref)
   return rows.map((inputs) => ({ inputs, expected: result(inputs) }))
 }
 export function allowed(
@@ -132,7 +144,7 @@ export function validateSubmission(c: Challenge, doc: Drawing, registry: Resolve
       registry.resolve(i.definition).definition.name +
         ' contains a part outside this challenge’s allowed set.',
     )
-  if (c.suite.kind !== 'sequence')
+  if (c.suite.kind !== 'sequence' && c.suite.kind !== 'assembly')
     check(!hasStorage(registry, part), 'definition', 'Use combinational components only.')
 }
 export function runBench(doc: Drawing, registry: Resolver, rows: Vector[]): Report {
@@ -159,9 +171,13 @@ export function runBench(doc: Drawing, registry: Resolver, rows: Vector[]): Repo
   }
   return { passed, total: rows.length, failures }
 }
-export function grade(c: Challenge, doc: Drawing, registry: Resolver) {
+export function grade(c: Challenge, doc: Drawing, registry: Resolver, source = '') {
   validateSubmission(c, doc, registry)
-  return runBench(doc, registry, vectors(c, registry))
+  if (c.suite.kind === 'assembly') {
+    const part = asComponent(doc)
+    return gradeAssembly(c.suite, source, localResolver(registry, part), part)
+  }
+  return runBench(doc, testResolver(c.suite, registry), vectors(c, registry))
 }
 
 export function parseBench(text: string, part: ComponentDefinition): Vector[] {

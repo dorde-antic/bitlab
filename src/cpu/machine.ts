@@ -10,23 +10,27 @@ import { decode } from './isa'
 import { cells, numberOf, registers, rom } from './parts'
 import { compatible, cpuRef } from './processor'
 
+export function withProgram(registry: Resolver, program: readonly number[]): Resolver {
+  check(program.length > 0 && program.length <= 256, 'limit', 'Load between 1 and 256 words.')
+  program.forEach(decode)
+  const read = rom([...program])
+  return {
+    resolve: (r) => {
+      const part = registry.resolve(r)
+      return r.id === 'ROM256' && r.version === 1 && part.kind === 'primitive'
+        ? { ...part, evaluate: read }
+        : part
+    },
+  }
+}
+
 export class Machine {
   readonly resolver: Resolver
   readonly definition: ComponentDefinition
   private readonly simulation: Simulation
   private elapsed = 0
   constructor(registry: Resolver, program: readonly number[], ref: DefinitionRef = cpuRef) {
-    check(program.length > 0 && program.length <= 256, 'limit', 'Load between 1 and 256 words.')
-    program.forEach(decode)
-    const read = rom([...program])
-    this.resolver = {
-      resolve: (r) => {
-        const part = registry.resolve(r)
-        return r.id === 'ROM256' && r.version === 1 && part.kind === 'primitive'
-          ? { ...part, evaluate: read }
-          : part
-      },
-    }
+    this.resolver = withProgram(registry, program)
     this.definition = registry.resolve(ref).definition
     check(compatible(this.definition.ports), 'port', 'CPU port contract mismatch.')
     this.simulation = new Simulation(

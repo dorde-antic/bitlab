@@ -84,31 +84,4 @@ export function registerExamples(r: ComponentRegistry, parts: ComponentRegistry)
       ]),
     ],
   )
-  const halves = ['low', 'high']
-  add(
-    'REG8',
-    '8-bit register',
-    ports(['BUS', 'LOAD', 'CLK', 'RESET'], ['Q']).map((q) => ({
-      ...q,
-      width: q.id === 'BUS' || q.id === 'Q' ? 8 : 1,
-    })),
-    [
-      use('SPLIT8', 'split'),
-      use('JOIN8', 'join'),
-      ...halves.flatMap((h) => [use('JOIN4', h + 'In'), use('REG4', h), use('SPLIT4', h + 'Out')]),
-    ],
-    [
-      net('bus', io('BUS'), p('split', 'BUS')),
-      net('out', p('join', 'BUS'), io('Q')),
-      ...['LOAD', 'CLK', 'RESET'].map((k) => net(k, io(k), ...halves.map((h) => p(h, k)))),
-      ...halves.flatMap((h, j) => [
-        net(h + 'in', p(h + 'In', 'BUS'), p(h, 'BUS')),
-        net(h + 'out', p(h, 'Q'), p(h + 'Out', 'BUS')),
-        ...lanes.flatMap((i) => [
-          net(h + 'a' + i, p('split', 'B' + (4 * j + i)), p(h + 'In', 'B' + i)),
-          net(h + 'q' + i, p(h + 'Out', 'B' + i), p('join', 'B' + (4 * j + i))),
-        ]),
-      ]),
-    ],
-  )
 }
