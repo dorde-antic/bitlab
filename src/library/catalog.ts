@@ -1,4 +1,4 @@
-import { registerSequential } from '../components/sequential'
+import {registerProcessor} from '../cpu/processor'; import { registerSequential } from '../components/sequential'
 import { sequentialRunner } from '../engine/sequential'
 import { createRegistry } from '../components/gates'
 import { registerBuses } from '../components/buses'
@@ -47,6 +47,7 @@ export function readLibrary(text: string, existing: Revision[] = []): Library {
   const registry = createRegistry()
   registerBuses(registry)
   registerSequential(registry)
+  registerProcessor(registry)
   const entries: Revision[] = []
   const sizes = new Map<string, number>()
   const depths = new Map<string, number>()
